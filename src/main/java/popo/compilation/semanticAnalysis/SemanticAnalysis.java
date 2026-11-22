@@ -10,7 +10,6 @@ import popo.compilation.syntaxAnalysis.SyntaxAnalysis;
 
 public class SemanticAnalysis {
 
-    // TODO : À voir si c'est mieux de le convertir en non-static
     public static int nbVar;
 
     public SyntaxAnalysis syntaxAnalysis;
@@ -26,6 +25,17 @@ public class SemanticAnalysis {
     public void semnode(Node N) {
 
         switch(N.type) {
+            case 12: // ASSIGN
+                if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
+                    throw new SemanticException("Cannot assign value to non-reference variable, at line: " + N.lineNumber);
+                }
+
+                // Pour chaque enfant on fait semnode()
+                for (Node c : N.children) {
+                    semnode(c);
+                }
+                break;
+
             case 18: // BLOCK
 
                 // On commence une nouvelle portée de variables
@@ -63,15 +73,49 @@ public class SemanticAnalysis {
                 N.index = symbolToFind.index; // On transfère l'index de ce symbole sur la Pile, dans ce nœud
                 break;
 
-            case 12: // ASSIGN
+            case 26: // FUNC
+
+                DebugLogger.log("[SEMANTIC] Function declaration detected: " + N.Ident);
+
+
+                // Déclaration de l'identificateur de la fonction
+                Symbol funcToDeclare = SymbolTable.declare(N.Ident);
+                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION"); // À voir si c'est inutile ou pas
+
+                // Réinitialisation du nombre des variables
+                // On déclare une stack à part entière pour les fonctions
+                // Mais cela signifie qu'on ne peut pas accéder aux variables globales
+                nbVar = 0;
+
+                // On appelle semnode sur son premier enfant
+                semnode(N.children.getFirst());
+
+                // Définition du nombre de variables de la fonction (nb Variables - nb Paramètres)
+                // Le seul enfant de N est un "block" contenant
+                // toutes les déclarations de paramètres + 1 nœud instruction
+                N.nbVar = nbVar - N.children.getFirst().nbChildren - 1;
+
+                break;
+
+            case 27: // CALL
+
+                DebugLogger.log("[SEMANTIC] Function call detected: " + N.Ident);
+
+                // Vérification que l'identificateur n'est pas une référence à une variable
                 if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
-                    throw new SemanticException("Cannot assign value to non-reference variable, at line: " + N.lineNumber);
+                    throw new SemanticException("Cannot call reference variable as a function, at line: " + N.lineNumber);
                 }
 
-                // Pour chaque enfant on fait semnode()
-                for (Node c : N.children) {
-                    semnode(c);
+                // Vérification que cet identificateur existe bien
+                // Sinon, une exception sera levée par find()
+                SymbolTable.find(N.Ident);
+
+                // Parcours de semnode sur les enfants (les paramètres) de call
+                // Sauf le premier, qui est l'identificateur de la fonction
+                for (int i = 1; i < N.nbChildren; i++) {
+                    semnode(N.children.get(i));
                 }
+
                 break;
 
             default:

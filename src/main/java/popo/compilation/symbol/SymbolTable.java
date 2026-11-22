@@ -6,7 +6,7 @@ import java.util.Optional;
 
 public class SymbolTable {
 
-    public static ArrayList<HashMap<String, Symbol>> symbolTableStack = new ArrayList<HashMap<String, Symbol>>();
+    public static ArrayList<HashMap<String, Symbol>> symbolTableStack = new ArrayList<>();
 
     /**
      * Déclare un nouveau symbole dans la dernière HashMap
@@ -56,7 +56,7 @@ public class SymbolTable {
             }
 
             // Cas où le symbole n'a été trouvé nulle part
-            throw new SymbolException("Symbol not found: " + ident);
+            throw new SymbolException("Unknown symbol: " + ident);
         }
     }
 

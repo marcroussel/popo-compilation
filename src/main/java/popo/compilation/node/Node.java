@@ -8,12 +8,13 @@ import java.util.ArrayList;
 public class Node {
     public int type;        // ValidNode.ValidTypes.get("TYPE_NAME")
     public String value;
-    public String Ident;    // si "IDENT"
+    public String Ident;    // si "IDENT" ou "FUNC"
     public int index;       // si "REF"
+    public int nbVar;       // si "FUNC"
 
     public int lineNumber;
 
-    public int nbChildren;
+    public int nbChildren; // TODO : à virer
     public ArrayList<Node> children;
 
     public Node(int type) {
