@@ -26,7 +26,8 @@ public class SyntaxAnalysis {
         Node B = new Node(ValidNode.ValidTypes.get("BLOCK"));
         N.addNode(B);
         this.lexicalAnalysis.accept(ValidTokens.LPAREN);
-        
+
+        // Ajout des paramètres sous forme de Déclaration dans le Block
         if (!this.lexicalAnalysis.check(ValidTokens.RPAREN)){
             while (true){    // peut-être remplacre "true" par "!this.lexicalAnalysis.check(ValidTokens.RPAREN)"
                 this.lexicalAnalysis.accept(ValidTokens.INT);
@@ -43,9 +44,10 @@ public class SyntaxAnalysis {
                 }
             } 
         }
-        
+
+        // Ajout des instructions de la fonction dans le Block
         Node i = I();
-        N.addNode(i);
+        B.addNode(i);
         return N;
     }
 
