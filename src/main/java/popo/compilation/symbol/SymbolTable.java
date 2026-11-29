@@ -37,27 +37,17 @@ public class SymbolTable {
      */
     public static Symbol find(String ident) throws SymbolException {
 
-        // Recherche de l'identificateur
-        Optional<Symbol> symbol = Optional.ofNullable(symbolTableStack.getLast().get(ident));
+        // Recherche du symbole dans toutes les HashMap
+        for (int i = symbolTableStack.size() - 1; i >= 0; i--) {
+            Optional<Symbol> symbol = Optional.ofNullable(symbolTableStack.get(i).get(ident));
 
-        // Cas où l'identificateur est présent dans la dernière HashMap
-        if (symbol.isPresent()) {
-            return symbol.get();
-        }
-        else {
-
-            // Recherche du symbole dans les autres HashMaps
-            for (int i = symbolTableStack.size() - 1; i >= 0; i--) {
-                symbol = Optional.ofNullable(symbolTableStack.get(i).get(ident));
-
-                if (symbol.isPresent()) {
-                    return symbol.get();
-                }
+            if (symbol.isPresent()) {
+                return symbol.get();
             }
-
-            // Cas où le symbole n'a été trouvé nulle part
-            throw new SymbolException("Unknown symbol: " + ident);
         }
+
+        // Cas où le symbole n'a été trouvé nulle part
+        throw new SymbolException("Unknown symbol: " + ident);
     }
 
     /**
