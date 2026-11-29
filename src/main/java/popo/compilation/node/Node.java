@@ -80,7 +80,7 @@ public class Node {
      * Affiche pour débogage un nœud : son type, puis ses enfants et leur type
      * @param N le nœud à inspecter
      */
-    private static void debugNode(Node N) {
+    public static void debugNode(Node N) {
         if (N == null) {
             DebugLogger.log("[DEBUG] node = null");
             return;
