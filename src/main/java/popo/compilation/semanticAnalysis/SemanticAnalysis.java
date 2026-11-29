@@ -128,8 +128,20 @@ public class SemanticAnalysis {
     }
 
     public Node AnaSem() {
-        Node N = this.syntaxAnalysis.AnaSyntax(); // Génération de l'arbre d'analyse syntaxique
+
+        // Génération de l'arbre d'analyse syntaxique
+        Node N = this.syntaxAnalysis.AnaSyntax();
+
+        // Déclaration de la portée globale du programme
+        SymbolTable.begin();
+
+        // Exécution de l'analyse sémantique
         semnode(N);
+
+        // Fermeture de la portée globale du programme
+        SymbolTable.end();
+
+        // Renvoi de l'arbre
         return N;
     }
 }
