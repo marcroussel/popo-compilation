@@ -2,6 +2,7 @@ package popo.compilation.codeGenerator;
 
 import java.util.HashMap;
 
+import popo.compilation.debug.DebugLogger;
 import popo.compilation.node.Node;
 import popo.compilation.semanticAnalysis.SemanticAnalysis;
 
@@ -81,13 +82,13 @@ public class CodeGenerator {
                     System.out.println("dup"); // On duplique la valeur à assigner pour la garder sur la pile
                     System.out.println("set " + N.children.get(0).index); // On assigne la valeur à la variable
                     break;
-                
+
                 case 18: // BLOCK
                     for (int i = 0; i < N.nbChildren; i++) {
                         genNode(N.children.get(i));
                     }
                     break;
-                
+
                 case 19: // DECLARATION
                 //     for (int i = 0; i < N.nbChildren; i++) {
                 //         genNode(N.children.get(i));
@@ -95,7 +96,7 @@ public class CodeGenerator {
                      break;
 
                 case 20: // REFERENCE
-                    System.out.println("get " + N.index); 
+                    System.out.println("get " + N.index);
                     break;
 
                 case 21: // SEQUENCE
@@ -135,14 +136,14 @@ public class CodeGenerator {
                     }
 
                     break;
-                
+
                 case 24: // LOOP
                     int nbB = nbBreak++ ;
                     int save = nbBreak;
                     nbBreak = nbB;
-                    
+
                     System.out.println(".b" + nbB + "\n");
-                    
+
                     for (int i = 0; i < N.nbChildren; i++) {
                         Node E = N.children.get(i);
                         genNode(E);
@@ -150,6 +151,7 @@ public class CodeGenerator {
 
                     System.out.println("jump b" + nbB);
                     System.out.println(".e" + nbB);
+
                     // Restauration de la sauvegarde
                     nbBreak = save;
                     break;
@@ -157,6 +159,58 @@ public class CodeGenerator {
                 case 25: // BREAK
                     System.out.println("jump e" + nbBreak);
                     break;
+
+                case 26: // FUNC
+
+                    // Placement du tag de la fonction dans la pile d'appel
+                    System.out.println("." + N.Ident);
+
+                    // Réservation du nombre de variables
+                    System.out.println("resn " + N.nbVar);
+
+                    DebugLogger.log("[CODEGEN] Function node detected!");
+                    Node.debugNode(N);
+
+                    for  (int i = 0; i < N.nbChildren; i++) {
+                        Node.debugNode(N.children.get(i));
+                    }
+
+                    // Génération du code des enfants de la fonction
+                    genNode(N.children.getFirst());
+
+                    System.out.println("push 0");
+
+                    System.out.println("ret");
+
+                    break;
+
+                case 27: // CALL
+
+                    DebugLogger.log("[CODEGEN] Function node detected!");
+                    Node.debugNode(N);
+
+                    // Préparation à l'appel à la fonction
+                    System.out.println("prep " + N.children.getFirst().Ident);
+
+                    // Rajout des expressions correspondant aux paramètres
+                    // (on commence à partir du deuxième élément
+                    for (int i = 1; i < N.nbChildren; i++) {
+                        genNode(N.children.get(i));
+                    }
+
+                    // Appel de la fonction avec le bon nombre de paramètres
+                    System.out.println("call " + (N.nbChildren - 1));
+
+                    break;
+
+                case 28: // RETURN
+
+                    // Génération du code de l'expression (valeur de retour)
+                    genNode(N.children.getFirst());
+
+                    System.out.println("ret");
+                    break;
+
 
                 default : throw new CodeGenException("Unhandled node type: " + N.type);
             }

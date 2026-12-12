@@ -1,5 +1,7 @@
 package popo.compilation.symbol;
 
+import popo.compilation.debug.DebugLogger;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Optional;
@@ -26,6 +28,14 @@ public class SymbolTable {
         // Création et renvoi du nouveau symbole
         Symbol newSymbol = new Symbol();
         symbolTableStack.getLast().put(ident, newSymbol);
+
+        DebugLogger.log("[SYMBOL] New symbol declared: " + ident);
+        DebugLogger.log("[SYMBOL] Identificateurs de la portée : " + (symbolTableStack.size() - 1));
+        DebugLogger.log("-----------------------------------------");
+        for (String ident_s : symbolTableStack.getLast().keySet()) {
+            DebugLogger.log(ident_s);
+        }
+
         return newSymbol;
     }
 
@@ -45,6 +55,7 @@ public class SymbolTable {
                 return symbol.get();
             }
         }
+        DebugLogger.log("[SYMBOL_TABLE] Symbols: " + symbolTableStack.toString());
 
         // Cas où le symbole n'a été trouvé nulle part
         throw new SymbolException("Unknown symbol: " + ident);

@@ -2,6 +2,7 @@ package popo.compilation;
 
 import popo.compilation.codeGenerator.CodeGenerator;
 import popo.compilation.debug.DebugLogger;
+import popo.compilation.symbol.SymbolTable;
 import popo.compilation.token.ValidTokens;
 
 
@@ -10,9 +11,6 @@ public class Main {
     public static CodeGenerator codeGenerator;
 
     public static void main(String[] args) {
-
-        // Initialisation de la machine virtuelle
-        System.out.println(".start");
 
         // Exception levée si aucun fichier n'a été renseigné
         if (args.length == 0) {
@@ -25,10 +23,27 @@ public class Main {
         DebugLogger.log("[DEBUG] Compiling file: " + args[0]);
         init(args[0]);
 
+        // Déclaration de la portée globale du programme
+        SymbolTable.begin();
+
         // Génération du code pour la machine msm, jusqu'à trouver la fin du fichier
         while (codeGenerator.semanticAnalysis.syntaxAnalysis.lexicalAnalysis.currentToken.type != ValidTokens.EOS) {
             codeGenerator.genCode();
         }
+
+        // Fermeture de la portée globale du programme
+        SymbolTable.end();
+
+        // Initialisation du programme à start
+        System.out.println(".start");
+
+        // Préparation de la fonction main dans la pile d'appel
+        System.out.println("prep main");
+
+        // Jump vers les instructions de main
+        // et consécration de la pile d'appel pour main.
+        // On met 0 car main ne prend aucun argument
+        System.out.println("call 0");
 
         // On arrête le programme
         System.out.println("halt");

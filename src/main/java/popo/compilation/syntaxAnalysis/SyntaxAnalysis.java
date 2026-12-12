@@ -1,5 +1,6 @@
 package popo.compilation.syntaxAnalysis;
 
+import popo.compilation.debug.DebugLogger;
 import popo.compilation.lexicalAnalysis.LexicalAnalysis;
 import popo.compilation.node.Node;
 import popo.compilation.node.NodeInfo;
@@ -15,8 +16,8 @@ public class SyntaxAnalysis {
     }
 
     public Node AnaSyntax() {
-        Node A = this.F(); // Génération de l'arbre d'analyse lexicale
-        return A;
+        // Génération de l'arbre d'analyse lexicale
+        return this.F();
     }
 
     public Node F() {
@@ -245,14 +246,20 @@ public class SyntaxAnalysis {
             return new Node(ValidNode.ValidTypes.get("NOT"), p);
         }
 
-        Node s = S();
-        return s;
+        return S();
     }
 
     public Node S() {
         Node a = A();
+
+        // Détection d'un appel à une fonction
         if (this.lexicalAnalysis.check(ValidTokens.LPAREN)) {
+
+            // Création du nœud de type Call, avec l'atome
+            // (le nom de la fonction à appeler) en premier enfant
             Node c = new Node(ValidNode.ValidTypes.get("CALL"), a);
+
+            // Ajout des paramètres (s'il y en a)
             if (!this.lexicalAnalysis.check(ValidTokens.RPAREN)){
                 while (true){    // peut-être remplacre "true" par "!this.lexicalAnalysis.check(ValidTokens.RPAREN)"
                     

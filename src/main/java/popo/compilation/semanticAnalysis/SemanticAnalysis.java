@@ -93,22 +93,30 @@ public class SemanticAnalysis {
                 // Définition du nombre de variables de la fonction (nb Variables - nb Paramètres)
                 // Le seul enfant de N est un "block" contenant
                 // toutes les déclarations de paramètres + 1 nœud instruction
-                N.nbVar = nbVar - N.children.getFirst().nbChildren - 1;
+                N.nbVar = nbVar - (N.children.getFirst().nbChildren - 1);
+
+                DebugLogger.log("[SEMANTIC] " + nbVar + " variables declared for function " + N.Ident);
+                DebugLogger.log("[SEMANTIC] " + N.nbVar + " variables for the node");
 
                 break;
 
             case 27: // CALL
 
-                DebugLogger.log("[SEMANTIC] Function call detected: " + N.Ident);
+                DebugLogger.log("[SEMANTIC] Function call detected: " + N.children.getFirst().Ident);
 
                 // Vérification que l'identificateur n'est pas une référence à une variable
                 if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
                     throw new SemanticException("Cannot call reference variable as a function, at line: " + N.lineNumber);
                 }
 
-                // Vérification que cet identificateur existe bien
+                // Vérification que cet identificateur du premier enfant (étant une REFERENCE) existe bien
                 // Sinon, une exception sera levée par find()
-                SymbolTable.find(N.Ident);
+                Symbol f = SymbolTable.find(N.children.getFirst().Ident);
+
+                // Vérification que le symbole soit bien assimilé à une fonction
+                if (f.type != ValidSymbol.ValidTypes.get("FUNCTION")) {
+                    throw new SemanticException("'" + N.Ident + "' is not a function, at line: " + N.lineNumber);
+                }
 
                 // Parcours de semnode sur les enfants (les paramètres) de call
                 // Sauf le premier, qui est l'identificateur de la fonction
@@ -132,14 +140,8 @@ public class SemanticAnalysis {
         // Génération de l'arbre d'analyse syntaxique
         Node N = this.syntaxAnalysis.AnaSyntax();
 
-        // Déclaration de la portée globale du programme
-        SymbolTable.begin();
-
         // Exécution de l'analyse sémantique
         semnode(N);
-
-        // Fermeture de la portée globale du programme
-        SymbolTable.end();
 
         // Renvoi de l'arbre
         return N;
