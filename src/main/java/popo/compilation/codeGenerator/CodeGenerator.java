@@ -48,9 +48,6 @@ public class CodeGenerator {
     public void genCode() {
         Node A = this.semanticAnalysis.AnaSem(); // Génération de l'arbre d'analyse sémantique
 
-        // On dit à la machine de réserver n cases de la pile, pour l'exécution du programme
-        System.out.println("resn " + SemanticAnalysis.nbVar);
-
         // Génération de code par nœud
         genNode(A);
     }
