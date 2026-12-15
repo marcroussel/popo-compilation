@@ -19,9 +19,19 @@
 
 - [4. Fonctionnalité 3 : Les conditionnelles](#4-fonctionnalité-3--les-conditionnelles)
     - [4.1 Etat d'avancement](#41-etat-davancement)
-    - []
+        - [4.1.1. Ce qui fonctionne](#411-ce-qui-fonctionne)
+        - [4.1.2. Ce qui ne fonctionne pas](#412-ce-qui-ne-fonctionne-pas)
+    - [4.2. Difficultés rencontrés](#42-difficultés-rencontrés)
 - [5. Fonctionnalité 4 : Les boucles](#5-fonctionnalité-4--les-boucles)
+    - [5.1 Etat d'avancement](#51-etat-davancement)
+        - [5.1.1. Ce qui fonctionne](#511-ce-qui-fonctionne)
+        - [5.1.2. Ce qui ne fonctionne pas](#512-ce-qui-ne-fonctionne-pas)
+    - [5.2. Difficultés rencontrés](#52-difficultés-rencontrés)
 - [6. Fonctionnalité 5 : Les fonctions](#6-fonctionnalité-5--les-fonctions)
+    - [6.1 Etat d'avancement](#61-etat-davancement)
+        - [6.1.1. Ce qui fonctionne](#611-ce-qui-fonctionne)
+        - [6.1.2. Ce qui ne fonctionne pas](#612-ce-qui-ne-fonctionne-pas)
+    - [6.2. Difficultés rencontrés](#62-difficultés-rencontrés)
 
 ## Introduction
 
