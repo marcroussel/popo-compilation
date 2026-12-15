@@ -2,8 +2,8 @@
 
 ## Sommaire
 - [Introduction](#introduction)
+
 - [1. Organisation générale du projet](#1-organisation-générale-du-projet)
-    - 
 
 - [2. Fonctionnalité 1 : Les expressions mathématiques](#2-fonctionnalité-1--les-expressions-mathématiques)
     - [2.1. Etat d'avancement](#21-etat-davancement)
@@ -179,7 +179,7 @@ Ici, que ce soit le fonctionnement de la table des symbole, la création, le sto
 
 
 #### 3.1.2. Ce qui ne fonctionne pas
-- Déclarer une variable tout en leur assignant une valeur sur la même lignec :
+- Déclarer une variable tout en leur assignant une valeur sur la même ligne :
     - `int a = 5;` n'est pas supporté par le compilateur
 
 ### 3.2. Difficultés rencontrés
