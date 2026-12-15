@@ -77,7 +77,7 @@ Tout types d'expressions mathématiques avec les symboles suivants sont support�
 Auccuns problèmes détectés pour cette fonctionnalité.
 
 ### 2.2. Difficultés rencontrés
-Au niveau de la génération des tokens, le plus difficile était de différencier les opérateurs arithmétiques et logiques. En effet, certains symboles sont utilisés pour les deux types d'opérations, comme le symbole `!` qui peut être utilisé pour l'opération logique `!=` ou pour l'opération binaire `!` ("not") ou alors l'opération de soustraction `2-1` qu'il faut différencier du "moins unaire" `-1`. Il a fallu mettre en place une logique pour différencier ces deux cas.
+Au niveau de la génération des tokens, le plus difficile était de différencier les opérateurs arithmétiques et logiques. En effet, certains symboles sont utilisés pour les deux types d'opérations, comme le symbole `!` qui peut être utilisé pour l'opération logique `!=` ou pour l'opération binaire `!` ou alors l'opération de soustraction `2-1` qu'il faut différencier du "moins unaire" `-1`. Il a fallu mettre en place une logique pour différencier ces deux cas.
 
 
 
@@ -187,19 +187,31 @@ La partie variables a été l'une des fonctionnalités les plus difficiles à im
 
 
 ## 4. Fonctionnalité 3 : Les conditionnelles 
-### 1. Etat d'avancement
-### 2. Difficultés rencontrés
-### 3. Détails des problèmes
+### 4.1. Etat d'avancement
+
+#### 4.1.1 Ce qui fonctionne
+
+#### 4.1.2 Ce qui ne fonctionne pas
+
+### 4.2. Difficultés rencontrés
 
 
 ## 5. Fonctionnalité 4 : Les boucles
-### 1. Etat d'avancement
-### 2. Difficultés rencontrés
-### 3. Détails des problèmes
+### 5.1. Etat d'avancement
+
+#### 5.1.1 Ce qui fonctionne
+
+#### 5.1.2 Ce qui ne fonctionne pas
+
+### 5.2. Difficultés rencontrés
 
 
 ## 6. Fonctionnalité 5 : Les fonctions
-### 1. Etat d'avancement
-### 2. Difficultés rencontrés
-### 3. Détails des problèmes
+### 6.1. Etat d'avancement
+
+#### 6.1.1 Ce qui fonctionne
+
+#### 6.1.2 Ce qui ne fonctionne pas
+
+### 6.2. Difficultés rencontrés
 
