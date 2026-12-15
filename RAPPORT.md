@@ -18,6 +18,8 @@
     - [3.2. Difficultés rencontrés](#32-difficultés-rencontrés)
 
 - [4. Fonctionnalité 3 : Les conditionnelles](#4-fonctionnalité-3--les-conditionnelles)
+    - [4.1 Etat d'avancement](#41-etat-davancement)
+    - []
 - [5. Fonctionnalité 4 : Les boucles](#5-fonctionnalité-4--les-boucles)
 - [6. Fonctionnalité 5 : Les fonctions](#6-fonctionnalité-5--les-fonctions)
 
@@ -188,10 +190,63 @@ La partie variables a été l'une des fonctionnalités les plus difficiles à im
 
 ## 4. Fonctionnalité 3 : Les conditionnelles 
 ### 4.1. Etat d'avancement
+Notre compilateur est capable de détecter et de comprendre les blocs conditionnels. Les fonctionnalités suivantes marchent sans erreur dans notre projet :
+- La détection du token `IF`, ainsi que de l'expression logique et du bloc qui le suivent
+- L'entrée ou non dans ce bloc selon la valeur de l'expression logique
+- La sortie de ce bloc
+- La détection du token `ELSE` et du bloc qui le suit
 
 #### 4.1.1 Ce qui fonctionne
+- La detection de la RegExp `Bock(IF) = Token(IF) '(' Exppression ')' Instruction`, pour toutes expressions arithmetiques et instructions valide :
+    ```c
+        {
+            ...
+            int a , b;
+            a = b = 0;
+            if () a = b;                         // erreur : expression manquante
+            if a == b                            // erreur : parentèse manquante
+            if (a == b a = b;                    // erreur : parentèse manquante
+            if a == b) a = b;                    // erreur : parentèse manquante
+            if (a == b) a = b ;                  // correct
+            if (a == b) { a = b ; b = a ; }      // correct
+            ...
+        }
+    ```
+- La detection de la RegExp `Block(IF) + Token(ELSE) Instruction`, pour tout bloque `IF` toutes instructions valide :
+    ```c
+        {
+            ...
+            int a , b;
+            a = b = 0;
+            else ...;                                                  // erreur : pas de bloque if précédents le else 
+            if (a == b) { a = b ; b = a ;} else a = b + 1 ;            // correct
+            if (a == b) { a = b ; b = a ;} else {a = b + 1 ; b = a ;}  // correct
+            {
+                if (a == b) { a = b ; b = a ;} 
+                else {a = b + 1 ; b = a ;}                             // correct 
+            }
+            ...
+        }
+    ```
+- L'imbrication succéssive de conditionnelles :
+    ```c
+        if (a == b)  // correct
+        {
+            if (a == b) 
+            {
+                if (!a == b){ ... }
+                else { ... }
+                a = b ; 
+                b = a ;
+            } 
+            else {a = b + 1 ; b = a ;} 
+        }
+        else int i ;
+    ```
+- Toute combinaison des fonctionnalités ci-dessus fonctionne correctement (sauf si notifié dans la section "[4.1.2. Ce qui ne fonctionne pas](#412-ce-qui-ne-fonctionne-pas)")
 
 #### 4.1.2 Ce qui ne fonctionne pas
+Auccuns problèmes supplémentaires détectés pour cette fonctionnalité.
 
 ### 4.2. Difficultés rencontrés
 
