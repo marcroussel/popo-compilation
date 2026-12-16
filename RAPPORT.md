@@ -1,41 +1,51 @@
 # Rapport de Projet : Compilation
 
 ## Sommaire
-- [Introduction](#introduction)
-
-- [1. Organisation générale du projet](#1-organisation-générale-du-projet)
-
-- [2. Fonctionnalité 1 : Les expressions mathématiques](#2-fonctionnalité-1--les-expressions-mathématiques)
+- [**1. Organisation générale du projet**](#1-organisation-générale-du-projet)
+    - []()
+    - [1.2 Fonctionnalités générales du projet](#12-fonctionnalités-générales-du-projet)
+        - [1.2.1 Ce qui fonctionne](#121-ce-qui-fonctionne)
+        - [1.2.2 Ce qui ne fonctionne pas](#122-ce-qui-ne-fonctionne-pas)
+    - []()
+- [**2. Fonctionnalité 1 : Les expressions mathématiques**](#2-fonctionnalité-1--les-expressions-mathématiques)
     - [2.1. Etat d'avancement](#21-etat-davancement)
         - [2.1.1. Ce qui fonctionne](#211-ce-qui-fonctionne)
         - [2.1.2. Ce qui ne fonctionne pas](#212-ce-qui-ne-fonctionne-pas)
     - [2.2. Difficultés rencontrées](#22-difficultés-rencontrés)
 
-- [3. Fonctionnalité 2 : Les variables](#3-fonctionnalité-2--les-variables)
+- [**3. Fonctionnalité 2 : Les variables**](#3-fonctionnalité-2--les-variables)
     - [3.1. Etat d'avancement](#31-etat-davancement)
         - [3.1.1. Ce qui fonctionne](#311-ce-qui-fonctionne)
         - [3.1.2. Ce qui ne fonctionne pas](#312-ce-qui-ne-fonctionne-pas)
     - [3.2. Difficultés rencontrées](#32-difficultés-rencontrés)
 
-- [4. Fonctionnalité 3 : Les conditionnelles](#4-fonctionnalité-3--les-conditionnelles)
+- [**4. Fonctionnalité 3 : Les conditionnelles**](#4-fonctionnalité-3--les-conditionnelles)
     - [4.1 Etat d'avancement](#41-etat-davancement)
         - [4.1.1. Ce qui fonctionne](#411-ce-qui-fonctionne)
         - [4.1.2. Ce qui ne fonctionne pas](#412-ce-qui-ne-fonctionne-pas)
     - [4.2. Difficultés rencontrées](#42-difficultés-rencontrés)
-- [5. Fonctionnalité 4 : Les boucles](#5-fonctionnalité-4--les-boucles)
+- [**5. Fonctionnalité 4 : Les boucles**](#5-fonctionnalité-4--les-boucles)
     - [5.1 Etat d'avancement](#51-etat-davancement)
         - [5.1.1. Ce qui fonctionne](#511-ce-qui-fonctionne)
         - [5.1.2. Ce qui ne fonctionne pas](#512-ce-qui-ne-fonctionne-pas)
     - [5.2. Difficultés rencontrées](#52-difficultés-rencontrés)
-- [6. Fonctionnalité 5 : Les fonctions](#6-fonctionnalité-5--les-fonctions)
+- [**6. Fonctionnalité 5 : Les fonctions**](#6-fonctionnalité-5--les-fonctions)
     - [6.1 Etat d'avancement](#61-etat-davancement)
         - [6.1.1. Ce qui fonctionne](#611-ce-qui-fonctionne)
         - [6.1.2. Ce qui ne fonctionne pas](#612-ce-qui-ne-fonctionne-pas)
     - [6.2. Difficultés rencontrées](#62-difficultés-rencontrés)
 
-## Introduction
 
 ## 1. Organisation générale du projet
+### 1.1 
+
+
+### 1.2 Fonctionnalités générales du projet
+#### 1.2.1 Ce qui fonctionne
+
+
+#### 1.2.2 Ce qui ne fonctionne pas
+
 
 ## 2. Fonctionnalité 1 : Les expressions mathématiques
 ### 2.1. Etat d'avancement
@@ -182,7 +192,6 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
     ```c
         {
             int b; // correct
-            int a; // erreur : a est déjà déclaré dans le bloc parent
             int b; // erreur : b est déjà déclaré dans ce bloc
         }
     ```
@@ -197,10 +206,6 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
             }
         }
     ```
-    <!-- [Claude] ERREUR partielle : le second "int b;" est bien refusé (SymbolException "Symbol already declared"), mais le "int a;" est ACCEPTÉ. SymbolTable.declare() ne cherche que dans la table du bloc courant (symbolTableStack.getLast()) : le a du bloc enfant masque celui du bloc parent, comme en C (test 3_15 : il affiche 2 puis 1). Il faudrait donc :
-    - remplacer ce point par "L'impossibilité de déclarer deux fois une même variable dans un même bloc" (sans la ligne int a;)
-    - et ajouter "Le masquage d'une variable d'un bloc parent par une variable de même nom déclarée dans un bloc enfant, comme en C"
-    -->
 - L'impossibilité de l'utilisation d'une variable non déclarée :
     ```c
         int a;
@@ -282,7 +287,7 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
             ...
         }
     ```
-- La détection de la Règle `Block(IF) + Token(ELSE) Instruction`, pour tout bloc `IF` et toute instruction valide :
+- La détection de la Règle `Block(IF) + Token(ELSE) Instruction`, pour tout `Block(IF)` et toute instruction valide :
     ```c
         {
             ...
@@ -350,7 +355,7 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
 - L'instruction vide `;` n'est pas supportée (elle est valide en C) :
     - `if (a == 1) ;` lève une erreur
 - Comme `&&` et `||` évaluent toujours leurs membres, une condition qui protège un calcul ne le protège pas :
-    - `if (b != 0 && a / b > 1) ...` fait planter la machine msm (division par zéro) quand `b` vaut `0`
+    - `if (b != 0 && a / b > 1) ...` fait planter la machine msm quand `b` vaut `0` (division par zéro)
 
 ### 4.2. Difficultés rencontrées
 La principale difficulté a été la gestion du `else` qui est facultatif, il donc a fallu le traiter comme un troisième fils facultatif du nœud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
