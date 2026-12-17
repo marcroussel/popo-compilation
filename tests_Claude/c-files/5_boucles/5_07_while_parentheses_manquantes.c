@@ -1,0 +1,7 @@
+// RAPPORT : 5.1.1 - while x < 3  -> erreur : parenthèse manquante
+// ERREUR_COMPILATION : Token 'LPAREN' expected
+int main() {
+    int x;
+    x = 0;
+    while x < 3
+}
