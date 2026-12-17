@@ -8,7 +8,9 @@ import popo.compilation.semanticAnalysis.SemanticAnalysis;
 
 public class CodeGenerator {
 
-    public int nbLabel;
+    // Compteurs des labels
+    public int nbLabelCond;
+    public int nbLabelLoop;
     public int nbBreak;
 
     public SemanticAnalysis semanticAnalysis;
@@ -38,7 +40,8 @@ public class CodeGenerator {
 
     public CodeGenerator(String sourceFileName) {
         this.semanticAnalysis = new SemanticAnalysis(sourceFileName);
-        this.nbLabel = 0; // Initialisation du nombre de labels
+        this.nbLabelCond = 0; // Initialisation du nombre de labels pour les conditionnelles
+        this.nbLabelLoop = 0; // Initialisation du nombre de labels pour les boucles
         this.nbBreak = 0; // Initialisation du nombre de breaks
     }
 
@@ -103,14 +106,14 @@ public class CodeGenerator {
                     break;
 
                 case 23: // COND
-                    int label = nbLabel++;
+                    int label = nbLabelCond++;
 
                     // Placement dans la pile du code de
                     // l'expression de condition
                     genNode(N.children.get(0));
 
-                    // Saut vers label si expression de condition fausse
-                    System.out.println("jumpf " + label);
+                    // Saut vers label_loop si expression de condition fausse
+                    System.out.println("jumpf ifend" + label);
 
                     // Placement dans la pile du code
                     // de ou des instructions i1 si condition vraie
@@ -119,42 +122,42 @@ public class CodeGenerator {
                     // S'il existe d'autres instructions si la
                     // condition initiale n'est pas respectée
                     if (N.nbChildren > 2) {
-                        int label2 = nbLabel++;
-                        System.out.println("jump " + label2); // Saut inconditionnel de l'i2 si i1 a été exe
-                        System.out.println("." + label);
+
+                        System.out.println("jump skipelse" + label); // Saut inconditionnel de l'i2 si i1 a été exe
+                        System.out.println(".ifend" + label);
 
                         // Placement dans la pile du code
                         // de ou des instructions i2 si condition fausse
                         genNode(N.children.get(2));
-                        System.out.println("." + label2);
+                        System.out.println(".skipelse" + label);
                     }
                     else {
-                        System.out.println("." + label);
+                        System.out.println(".ifend" + label);
                     }
 
                     break;
 
                 case 24: // LOOP
-                    int nbB = nbBreak++ ;
+                    int label_loop = nbLabelLoop++ ;
                     int save = nbBreak;
-                    nbBreak = nbB;
+                    nbBreak = label_loop;
 
-                    System.out.println(".b" + nbB + "\n");
+                    System.out.println(".loop" + label_loop);
 
                     for (int i = 0; i < N.nbChildren; i++) {
                         Node E = N.children.get(i);
                         genNode(E);
                     }
 
-                    System.out.println("jump b" + nbB);
-                    System.out.println(".e" + nbB);
+                    System.out.println("jump loop" + label_loop);
+                    System.out.println(".loopend" + label_loop);
 
                     // Restauration de la sauvegarde
                     nbBreak = save;
                     break;
 
                 case 25: // BREAK
-                    System.out.println("jump e" + nbBreak);
+                    System.out.println("jump loopend" + nbBreak);
                     break;
 
                 case 26: // FUNC
@@ -164,9 +167,6 @@ public class CodeGenerator {
 
                     // Réservation du nombre de variables
                     System.out.println("resn " + N.nbVar);
-
-                    DebugLogger.log("[CODEGEN] Function node detected!");
-                    Node.debugNode(N);
 
                     for  (int i = 0; i < N.nbChildren; i++) {
                         Node.debugNode(N.children.get(i));
@@ -182,9 +182,6 @@ public class CodeGenerator {
                     break;
 
                 case 27: // CALL
-
-                    DebugLogger.log("[CODEGEN] Function node detected!");
-                    Node.debugNode(N);
 
                     // Préparation à l'appel à la fonction
                     System.out.println("prep " + N.children.getFirst().Ident);
