@@ -177,6 +177,14 @@ public class SyntaxAnalysis {
             return l;
         }
 
+        if (this.lexicalAnalysis.check(ValidTokens.BREAK)) {
+            this.lexicalAnalysis.accept(ValidTokens.SEMI);
+            Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
+            int line = this.lexicalAnalysis.currentToken.line;
+            b.lineNumber = line;
+            return b;
+        }
+
         // Code de détection d'une déclaration de variable
         if (this.lexicalAnalysis.check(ValidTokens.INT)) {
 
