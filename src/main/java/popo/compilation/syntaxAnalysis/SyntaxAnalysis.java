@@ -114,11 +114,16 @@ public class SyntaxAnalysis {
 
             s2.addNode(i);
             s2.addNode(e3);
+            s2.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e3)); // Rajout d'un node Drop pour retirer la valeur de la pile
+                                                                        // afin de ne pas saturer la pile à chaque itération de la boucle
+
             c.addNode(e2);
             c.addNode(s2);
             c.addNode(b);
             l.addNode(c);
             s1.addNode(e1);
+            s1.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e1));
+
             s1.addNode(l);
 
             return s1;
