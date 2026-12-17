@@ -8,8 +8,9 @@ import java.util.ArrayList;
 public class Node {
     public int type;        // ValidNode.ValidTypes.get("TYPE_NAME")
     public String value;
-    public String Ident;    // si "IDENT"
+    public String Ident;    // si "IDENT" ou "FUNC"
     public int index;       // si "REF"
+    public int nbVar;       // si "FUNC"
 
     public int lineNumber;
 
@@ -79,7 +80,7 @@ public class Node {
      * Affiche pour débogage un nœud : son type, puis ses enfants et leur type
      * @param N le nœud à inspecter
      */
-    private static void debugNode(Node N) {
+    public static void debugNode(Node N) {
         if (N == null) {
             DebugLogger.log("[DEBUG] node = null");
             return;

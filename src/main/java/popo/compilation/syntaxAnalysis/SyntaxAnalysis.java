@@ -15,13 +15,40 @@ public class SyntaxAnalysis {
     }
 
     public Node AnaSyntax() {
-        Node A = this.F(); // Génération de l'arbre d'analyse lexicale
-        return A;
+        // Génération de l'arbre d'analyse lexicale
+        return this.F();
     }
 
     public Node F() {
-        Node nIns = I();
-        return nIns;
+        this.lexicalAnalysis.accept(ValidTokens.INT);
+        this.lexicalAnalysis.accept(ValidTokens.IDENT);
+        Node N = new Node(ValidNode.ValidTypes.get("FUNC"), this.lexicalAnalysis.lastToken.ident);
+        Node B = new Node(ValidNode.ValidTypes.get("BLOCK"));
+        N.addNode(B);
+        this.lexicalAnalysis.accept(ValidTokens.LPAREN);
+
+        // Ajout des paramètres sous forme de Déclaration dans le Block
+        if (!this.lexicalAnalysis.check(ValidTokens.RPAREN)){
+            while (true){    // peut-être remplacre "true" par "!this.lexicalAnalysis.check(ValidTokens.RPAREN)"
+                this.lexicalAnalysis.accept(ValidTokens.INT);
+                this.lexicalAnalysis.accept(ValidTokens.IDENT);
+                
+                Node D = new Node(ValidNode.ValidTypes.get("DECLARATION"), this.lexicalAnalysis.lastToken.ident);
+                B.addNode(D);
+                
+                if (!this.lexicalAnalysis.check(ValidTokens.COMMA)) {
+                    if (this.lexicalAnalysis.check(ValidTokens.RPAREN)){
+                        break;
+                    }
+                    throw new SyntaxException("Expected ',' or ')' in function parameter list. Line :" + this.lexicalAnalysis.currentToken.line);
+                }
+            } 
+        }
+
+        // Ajout des instructions de la fonction dans le Block
+        Node i = I();
+        B.addNode(i);
+        return N;
     }
 
     /* 
@@ -85,13 +112,20 @@ public class SyntaxAnalysis {
             Node c = new Node(ValidNode.ValidTypes.get("COND"));
             Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
 
+            // Rajout d'un node Drop, avec l'expression de l'incrémentation (e3) en enfant
+            // afin de supprimer la nouvelle valeur de l'itérateur, à chaque fin d'itération,
+            // dans l'objectif d'éviter de saturer la pile de la machine
             s2.addNode(i);
-            s2.addNode(e3);
+            s2.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e3));
+
             c.addNode(e2);
             c.addNode(s2);
             c.addNode(b);
             l.addNode(c);
-            s1.addNode(e1);
+
+            // Même démarche, pour supprimer la valeur de e1, à la fin de la boucle
+            s1.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e1));
+
             s1.addNode(l);
 
             return s1;
@@ -119,21 +153,20 @@ public class SyntaxAnalysis {
 
         // Détection de boucle (do-while)
         if (this.lexicalAnalysis.check(ValidTokens.DO)) {
-            // Do
+
             Node i = I();
             this.lexicalAnalysis.accept(ValidTokens.WHILE);
             this.lexicalAnalysis.accept(ValidTokens.LPAREN);
+
             Node e = E();
             this.lexicalAnalysis.accept(ValidTokens.RPAREN);
             this.lexicalAnalysis.accept(ValidTokens.SEMI);
 
             Node l = new Node(ValidNode.ValidTypes.get("LOOP"));
-            Node c = new Node(ValidNode.ValidTypes.get("COND"));
             Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
+            Node notE = new Node(ValidNode.ValidTypes.get("NOT"), e);           // !e
+            Node c = new Node(ValidNode.ValidTypes.get("COND"), notE, b);       // if (!e) break;
 
-            c.addNode(e);
-            c.addNode(i);
-            c.addNode(b);
             l.addNode(i);
             l.addNode(c);
 
@@ -159,6 +192,12 @@ public class SyntaxAnalysis {
 
             this.lexicalAnalysis.accept(ValidTokens.SEMI); // Manger le token ";"
             return N;
+        }
+
+        if (this.lexicalAnalysis.check(ValidTokens.RETURN)) {
+            Node e = E();
+            this.lexicalAnalysis.accept(ValidTokens.SEMI);
+            return new Node(ValidNode.ValidTypes.get("RETURN"), e);
         }
 
         // Ajouter le noeud drop au-dessus
@@ -212,9 +251,37 @@ public class SyntaxAnalysis {
             return new Node(ValidNode.ValidTypes.get("NOT"), p);
         }
 
-        Node s = A();
+        return S();
+    }
 
-        return s;
+    public Node S() {
+        Node a = A();
+
+        // Détection d'un appel à une fonction
+        if (this.lexicalAnalysis.check(ValidTokens.LPAREN)) {
+
+            // Création du nœud de type Call, avec l'atome
+            // (le nom de la fonction à appeler) en premier enfant
+            Node c = new Node(ValidNode.ValidTypes.get("CALL"), a);
+
+            // Ajout des paramètres (s'il y en a)
+            if (!this.lexicalAnalysis.check(ValidTokens.RPAREN)){
+                while (true){    // peut-être remplacre "true" par "!this.lexicalAnalysis.check(ValidTokens.RPAREN)"
+                    
+                    Node e = E();
+                    c.addNode(e);
+                    
+                    if (!this.lexicalAnalysis.check(ValidTokens.COMMA)) {
+                        if (this.lexicalAnalysis.check(ValidTokens.RPAREN)){
+                            break;
+                        }
+                        throw new SyntaxException("Expected ',' or ')' in function parameter list. Line :" + this.lexicalAnalysis.currentToken.line);
+                    }
+                } 
+            }
+            return c;
+        }
+        return a;
     }
 
     /* 

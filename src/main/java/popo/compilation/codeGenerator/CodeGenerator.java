@@ -7,7 +7,9 @@ import popo.compilation.semanticAnalysis.SemanticAnalysis;
 
 public class CodeGenerator {
 
-    public int nbLabel;
+    // Compteurs des labels
+    public int nbLabelCond;
+    public int nbLabelLoop;
     public int nbBreak;
 
     public SemanticAnalysis semanticAnalysis;
@@ -37,7 +39,8 @@ public class CodeGenerator {
 
     public CodeGenerator(String sourceFileName) {
         this.semanticAnalysis = new SemanticAnalysis(sourceFileName);
-        this.nbLabel = 0; // Initialisation du nombre de labels
+        this.nbLabelCond = 0; // Initialisation du nombre de labels pour les conditionnelles
+        this.nbLabelLoop = 0; // Initialisation du nombre de labels pour les boucles
         this.nbBreak = 0; // Initialisation du nombre de breaks
     }
 
@@ -46,9 +49,6 @@ public class CodeGenerator {
     */
     public void genCode() {
         Node A = this.semanticAnalysis.AnaSem(); // Génération de l'arbre d'analyse sémantique
-
-        // On dit à la machine de réserver n cases de la pile, pour l'exécution du programme
-        System.out.println("resn " + SemanticAnalysis.nbVar);
 
         // Génération de code par nœud
         genNode(A);
@@ -81,13 +81,13 @@ public class CodeGenerator {
                     System.out.println("dup"); // On duplique la valeur à assigner pour la garder sur la pile
                     System.out.println("set " + N.children.get(0).index); // On assigne la valeur à la variable
                     break;
-                
+
                 case 18: // BLOCK
                     for (int i = 0; i < N.nbChildren; i++) {
                         genNode(N.children.get(i));
                     }
                     break;
-                
+
                 case 19: // DECLARATION
                 //     for (int i = 0; i < N.nbChildren; i++) {
                 //         genNode(N.children.get(i));
@@ -95,7 +95,7 @@ public class CodeGenerator {
                      break;
 
                 case 20: // REFERENCE
-                    System.out.println("get " + N.index); 
+                    System.out.println("get " + N.index);
                     break;
 
                 case 21: // SEQUENCE
@@ -105,14 +105,14 @@ public class CodeGenerator {
                     break;
 
                 case 23: // COND
-                    int label = nbLabel++;
+                    int label = nbLabelCond++;
 
                     // Placement dans la pile du code de
                     // l'expression de condition
                     genNode(N.children.get(0));
 
-                    // Saut vers label si expression de condition fausse
-                    System.out.println("jumpf " + label);
+                    // Saut vers label_loop si expression de condition fausse
+                    System.out.println("jumpf ifend" + label);
 
                     // Placement dans la pile du code
                     // de ou des instructions i1 si condition vraie
@@ -121,42 +121,89 @@ public class CodeGenerator {
                     // S'il existe d'autres instructions si la
                     // condition initiale n'est pas respectée
                     if (N.nbChildren > 2) {
-                        int label2 = nbLabel++;
-                        System.out.println("jump " + label2); // Saut inconditionnel de l'i2 si i1 a été exe
-                        System.out.println("." + label);
+
+                        System.out.println("jump skipelse" + label); // Saut inconditionnel de l'i2 si i1 a été exe
+                        System.out.println(".ifend" + label);
 
                         // Placement dans la pile du code
                         // de ou des instructions i2 si condition fausse
                         genNode(N.children.get(2));
-                        System.out.println("." + label2);
+                        System.out.println(".skipelse" + label);
                     }
                     else {
-                        System.out.println("." + label);
+                        System.out.println(".ifend" + label);
                     }
 
                     break;
-                
+
                 case 24: // LOOP
-                    int nbB = nbBreak++ ;
+                    int label_loop = nbLabelLoop++ ;
                     int save = nbBreak;
-                    nbBreak = nbB;
-                    
-                    System.out.println(".b" + nbB + "\n");
-                    
+                    nbBreak = label_loop;
+
+                    System.out.println(".loop" + label_loop);
+
                     for (int i = 0; i < N.nbChildren; i++) {
                         Node E = N.children.get(i);
                         genNode(E);
                     }
 
-                    System.out.println("jump b" + nbB);
-                    System.out.println(".e" + nbB);
+                    System.out.println("jump loop" + label_loop);
+                    System.out.println(".loopend" + label_loop);
+
                     // Restauration de la sauvegarde
                     nbBreak = save;
                     break;
 
                 case 25: // BREAK
-                    System.out.println("jump e" + nbBreak);
+                    System.out.println("jump loopend" + nbBreak);
                     break;
+
+                case 26: // FUNC
+
+                    // Placement du tag de la fonction dans la pile d'appel
+                    System.out.println("." + N.Ident);
+
+                    // Réservation du nombre de variables
+                    System.out.println("resn " + N.nbVar);
+
+                    for  (int i = 0; i < N.nbChildren; i++) {
+                        Node.debugNode(N.children.get(i));
+                    }
+
+                    // Génération du code des enfants de la fonction
+                    genNode(N.children.getFirst());
+
+                    System.out.println("push 0");
+
+                    System.out.println("ret");
+
+                    break;
+
+                case 27: // CALL
+
+                    // Préparation à l'appel à la fonction
+                    System.out.println("prep " + N.children.getFirst().Ident);
+
+                    // Rajout des expressions correspondant aux paramètres
+                    // (on commence à partir du deuxième élément
+                    for (int i = 1; i < N.nbChildren; i++) {
+                        genNode(N.children.get(i));
+                    }
+
+                    // Appel de la fonction avec le bon nombre de paramètres
+                    System.out.println("call " + (N.nbChildren - 1));
+
+                    break;
+
+                case 28: // RETURN
+
+                    // Génération du code de l'expression (valeur de retour)
+                    genNode(N.children.getFirst());
+
+                    System.out.println("ret");
+                    break;
+
 
                 default : throw new CodeGenException("Unhandled node type: " + N.type);
             }
