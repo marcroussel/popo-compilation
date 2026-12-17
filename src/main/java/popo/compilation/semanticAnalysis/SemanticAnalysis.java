@@ -10,6 +10,7 @@ import popo.compilation.syntaxAnalysis.SyntaxAnalysis;
 public class SemanticAnalysis {
 
     public static int nbVar;
+    public static int loopDepth;
 
     public SyntaxAnalysis syntaxAnalysis;
 
@@ -71,7 +72,21 @@ public class SemanticAnalysis {
 
                 N.index = symbolToFind.index; // On transfère l'index de ce symbole sur la Pile, dans ce nœud
                 break;
+            
+            case 24: // LOOP
+                loopDepth++;
+                for (Node c : N.children) {
+                    semnode(c);
+                }
+                loopDepth--;
+                break;
 
+            case 25: // BREAK
+                if (loopDepth == 0) {
+                    throw new SemanticException("'break' outside of a loop, at line: " + N.lineNumber);
+                }
+                break;
+            
             case 26: // FUNC
 
                 // Déclaration de l'identificateur de la fonction
@@ -82,6 +97,7 @@ public class SemanticAnalysis {
                 // On déclare une stack à part entière pour les fonctions
                 // Mais cela signifie qu'on ne peut pas accéder aux variables globales
                 nbVar = 0;
+                loopDepth = 0;
 
                 // On appelle semnode sur son premier enfant
                 semnode(N.children.getFirst());
