@@ -27,4 +27,5 @@ target
 *.txt
 ._msm
 msm
-src/test/resources/
+# Repo compil-tests-resources (clone séparé) : les tests persos (ressources-tests-persos) restent suivis
+src/test/resources/ressources-tests/

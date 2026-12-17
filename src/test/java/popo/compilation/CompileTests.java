@@ -20,6 +20,9 @@ public class CompileTests {
     private static final Path ROOT = Path.of("").toAbsolutePath();
     private static final Path MSM_DIR = ROOT.resolve("msm");
 
+    /** Répertoire (dans src/test/resources) contenant c-files, results et outputs : le repo compil-tests-resources */
+    private static final String TESTS_RESOURCES = "/ressources-tests";
+
     /**
      * Démarre un processus, en exécutant la commande cmd passée en paramètres, dans un répertoire de la machine spécifié
      * @param cmd la commande exécutée par le processus
@@ -47,7 +50,7 @@ public class CompileTests {
     void compile(Path path) throws RuntimeException {
         try {
             String name = path.getFileName().toString().replaceFirst("\\.c$", "");
-            Path res = path.getParent().getParent();                    // .../src/test/resources
+            Path res = path.getParent().getParent();                    // .../src/test/resources/ressources-tests
 
             // 1. Compilation avec Main dans une JVM séparée
             String asm = run(List.of(
@@ -79,7 +82,7 @@ public class CompileTests {
      */
     Stream<Path> getTestFiles() throws IOException, URISyntaxException {
         return Files.find(
-                Path.of(getClass().getResource("/c-files").toURI()),
+                Path.of(getClass().getResource(TESTS_RESOURCES + "/c-files").toURI()),
                 Integer.MAX_VALUE,
                 (path, bfa) -> path.toString().endsWith(".c") && bfa.isRegularFile()
         );
@@ -92,7 +95,7 @@ public class CompileTests {
     /** Compile uniquement le fichier DEBUG_FILE. Modifier la constante ci-dessus pour changer de fichier. */
     @Test
     void compileOne() throws IOException, URISyntaxException {
-        Path file = Path.of(getClass().getResource("/c-files").toURI()).resolve(DEBUG_FILE + ".c");
+        Path file = Path.of(getClass().getResource(TESTS_RESOURCES + "/c-files").toURI()).resolve(DEBUG_FILE + ".c");
         compile(file);
     }
 
