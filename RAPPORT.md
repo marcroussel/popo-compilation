@@ -108,8 +108,8 @@ Tous types d'expressions mathématiques avec les symboles suivants sont support�
 #### 2.1.2. Ce qui ne fonctionne pas
 - Les opérateurs `&&` et `||` évaluent toujours leurs deux membres :
     - `(a = 0) && (b = 5);` assigne `5` à `b` quand même, chose qui ne devrait pas être permise
-- Le symbole `!` est aussi déclaré comme opérateur binaire dans la table des opérateurs (`ValidNode.OP`, priorité 3) :
-    - `5 ! 3;` est accepté au lieu de lever une erreur
+- Dicisions par zeros ne sont pas détecté car le calcul se fait à l'exécution de l'exécutable sur la machine virtuelle :
+    - `1 / 0` , `1 / (5-5)`, ... sont accepté par le compilateur et font planter la machine virtuelle à l'exécution.
 - Les constantes supérieures à `2147483647` font planter le compilateur
 
 ### 2.2. Difficultés rencontrées
@@ -247,9 +247,9 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
             int b;      // correct
         }
     ```
-- Les constantes supérieures à `2147483647` (le plus grand `int` en Java) font planter le compilateur (`NumberFormatException`) au lieu de lever une erreur propre :
+- Les constantes supérieures à `2147483647` et inferieur à `-2147483646` font planter le compilateur (`NumberFormatException`) au lieu de lever une erreur propre :
     - `a = 2147483648;`
-    - `a = -2147483648;` (le nombre `2147483648` est lu avant que le moins unaire ne soit appliqué)
+    - `a = -2147483648;`
 
 - L'utilisation d'une variable n'ayant pas de valeur assignée n'est pas détectée : sa valeur est alors indéterminée (ce qui restait dans sa case de la pile)
     ```c
@@ -352,10 +352,6 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
             else int i ;    // compile sans erreur alors qu'en C cela ne devrait pas être légal
         }
     ```
-- L'instruction vide `;` n'est pas supportée (elle est valide en C) :
-    - `if (a == 1) ;` lève une erreur
-- Comme `&&` et `||` évaluent toujours leurs membres, une condition qui protège un calcul ne le protège pas :
-    - `if (b != 0 && a / b > 1) ...` fait planter la machine msm quand `b` vaut `0` (division par zéro)
 
 ### 4.2. Difficultés rencontrées
 La principale difficulté a été la gestion du `else` qui est facultatif, il donc a fallu le traiter comme un troisième fils facultatif du nœud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
