@@ -9,18 +9,27 @@
 
 ## I. Comment faire fonctionner notre projet
 ### 1. Requirements
-Notre projet est codé en `Java 26` et nécéssite `Maven 4.0.0`.
+Notre projet est codé en `Java 26` et nécessite `Maven 4.0.0`.
 
 Pour installer les ressources nécessaire : 
 - Sous Linux
     - exécuter les commandes suivantes dans un terminal : 
     ```bash
+  
+    # Installer le gestionnaire de paquets SDKMAN!
+    # pour faciliter l'installation de Java 
     curl -s "https://get.sdkman.io" | bash
     source ~/.sdkman/bin/sdkman-init.sh
-    sdk list java
+  
+    # Commande optionnelle pour visualiser les différentes version de Java et Maven
+    # sdk list java 
+    # sdk list maven
+  
+    # Installer Java et Maven
     sdk install java 26-tem
-    sdk list maven
     sdk install maven 4.0.0-rc-6
+  
+    # Vérifier la présence de Java et Maven
     java -version && mvn -v
     ```
 - Sous Windows 11
@@ -35,16 +44,8 @@ Pour installer les ressources nécessaire :
     setx PATH "$env:PATH;C:\Tools\maven\bin"
     ```
 ### 2. Interpréter et executer le code
-Pour accerder au code :
-- Commencer par dézipper l'archive envoyer par mail et l'enregister dans le dossier `Folder/`
-- Ou depuis notre dépot git :
-```bash
-git clone git@github.com:marcroussel/popo-compilation.git Folder
-cd Folder
-# TO DO : Supp ?
-```
 
-Pour compiler fichier `test.c` et générer un exécutable `test.txt` avec notre projet, lancer la commande suivante dans un terminal :
+Pour compiler fichier `test.c` et générer un exécutable (*avec les inst) `test.txt` avec notre projet, lancer la commande suivante dans un terminal :
 ```bash
 java -cp target/classes popo.compilation.Main ./chemin/vers/le/fichier/test.c > test.txt
 # TO DO : à completer avec les commandes Maven adéquates.
