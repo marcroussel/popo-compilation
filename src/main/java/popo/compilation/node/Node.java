@@ -14,7 +14,7 @@ public class Node {
 
     public int lineNumber;
 
-    public int nbChildren; // TODO : à virer
+    public int nbChildren;
     public ArrayList<Node> children;
 
     public Node(int type) {
