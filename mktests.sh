@@ -7,6 +7,7 @@ install_for_maven() {
 
   echo "Init du git des tests (resources)"
   git init
+  git config core.autocrlf false
   git remote add origin $git_url_res
 
   echo "Fetch du projet de tests (resources)"
