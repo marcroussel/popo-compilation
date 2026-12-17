@@ -55,6 +55,10 @@ public class SyntaxAnalysis {
         Analyse syntaxique pour un nœud d'instruction 
     */
     public Node I() {
+        // Instruction vide : ";" seul
+        if (this.lexicalAnalysis.check(ValidTokens.SEMI)) {
+            return new Node(ValidNode.ValidTypes.get("SEQUENCE"));   // séquence sans enfant : aucun code généré
+        }
 
         // Détection de debug
         if (this.lexicalAnalysis.check(ValidTokens.DEBUG)) {
