@@ -1,7 +1,10 @@
 package popo.compilation;
 
 import popo.compilation.codeGenerator.CodeGenerator;
+import popo.compilation.semanticAnalysis.SemanticException;
+import popo.compilation.symbol.Symbol;
 import popo.compilation.symbol.SymbolTable;
+import popo.compilation.symbol.ValidSymbol;
 import popo.compilation.token.ValidTokens;
 
 
@@ -28,6 +31,14 @@ public class Main {
         while (codeGenerator.semanticAnalysis.syntaxAnalysis.lexicalAnalysis.currentToken.type != ValidTokens.EOS) {
             codeGenerator.genCode();
         }
+
+        // Vérification de fin de fichier : la fonction main doit exister
+        Symbol main = SymbolTable.symbolTableStack.getLast().get("main");
+        if (main == null || main.type != ValidSymbol.ValidTypes.get("FUNCTION")) {
+            throw new SemanticException("No function 'main' in the program");
+        }
+
+        SymbolTable.end();
 
         // Fermeture de la portée globale du programme
         SymbolTable.end();
