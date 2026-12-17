@@ -12,7 +12,7 @@
 ## I. Comment faire fonctionner notre projet
 ### 1. Prérequis
 
-Notre projet est codé en `Java 26` et nécessite `Maven 4.0.0`. Le compilateur `gcc` sera également nécessaire pour compiler et construire la machine MSM
+Notre projet est codé en `Java 26` et nécessite `Maven 3.9.x`. Le compilateur `gcc` sera également nécessaire pour compiler et construire la machine MSM
 si vous souhaitez lancer les tests depuis ce dépôt. 
 
 Pour installer les dépendances nécessaires : 
@@ -31,7 +31,7 @@ Pour installer les dépendances nécessaires :
   
     # Installer Java et Maven
     sdk install java 26-tem
-    sdk install maven 4.0.0-rc-6
+    sdk install maven 3.9.11
   
     # Vérifier la présence de Java et Maven
     java -version && mvn -v
@@ -103,7 +103,7 @@ mvn test
 
 Pour compiler fichier `test.c` et générer un exécutable (*avec les inst) `test.txt` avec notre projet, lancer la commande suivante dans un terminal :
 ```bash
-mvn -q exec:java -Dexec.args="/chemin/vers/le/fichier/test.c" > test.txt
+mvn -q exec:exec -Dexec.executable=java -Dexec.args="-cp %classpath popo.compilation.Main /chemin/vers/le/fichier/test.c" > test.txt
 ```
 
 Puis pour lancer l'exécutable :
@@ -121,7 +121,7 @@ Folder/
 ├── CORRECTIONS_BOUCLES.md              # Corrections apportées : boucles
 ├── CORRECTIONS_INSTRUCTIONS_ILLEGALES.md  # Corrections apportées : instructions illégales
 ├── COORECTIONS_CLAUD.md                # Autres corrections
-├── pom.xml                             # Build Maven : Java 26, JUnit 5.12.2, Surefire 3.5.4, exec-maven-plugin 3.8.0
+├── pom.xml                             # Build Maven 3.9 : Java 26, compiler 3.14.0, JUnit 5.12.2, Surefire 3.5.4, exec-maven-plugin 3.8.0
 ├── run.sh                              # Compile un exemple vers test.txt, puis l'exécute sur la machine msm
 ├── mktests.sh                          # Récupère les tests de référence dans src/test/resources/ressources-tests/
 │
