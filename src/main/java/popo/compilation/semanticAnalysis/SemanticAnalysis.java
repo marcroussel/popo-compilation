@@ -116,6 +116,11 @@ public class SemanticAnalysis {
                     throw new SemanticException("'" + N.Ident + "' is not a function, at line: " + N.lineNumber);
                 }
 
+                // Verrification du nombre correct d'arguments
+                if (N.nbChildren - 1 != N.nbParams) {
+                    throw new SemanticException(String.format("Function " + N.Ident + " expects " + N.nbParams +  " argument(s), but " + (N.nbChildren - 1) + " given, at line: " + N.lineNumber));
+                }
+
                 // Parcours de semnode sur les enfants (les paramètres) de call
                 // Sauf le premier, qui est l'identificateur de la fonction
                 for (int i = 1; i < N.nbChildren; i++) {
