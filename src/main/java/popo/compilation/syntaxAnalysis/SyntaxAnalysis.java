@@ -1,6 +1,5 @@
 package popo.compilation.syntaxAnalysis;
 
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.lexicalAnalysis.LexicalAnalysis;
 import popo.compilation.node.Node;
 import popo.compilation.node.NodeInfo;
@@ -147,21 +146,20 @@ public class SyntaxAnalysis {
 
         // Détection de boucle (do-while)
         if (this.lexicalAnalysis.check(ValidTokens.DO)) {
-            // Do
+
             Node i = I();
             this.lexicalAnalysis.accept(ValidTokens.WHILE);
             this.lexicalAnalysis.accept(ValidTokens.LPAREN);
+
             Node e = E();
             this.lexicalAnalysis.accept(ValidTokens.RPAREN);
             this.lexicalAnalysis.accept(ValidTokens.SEMI);
 
             Node l = new Node(ValidNode.ValidTypes.get("LOOP"));
-            Node c = new Node(ValidNode.ValidTypes.get("COND"));
             Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
+            Node notE = new Node(ValidNode.ValidTypes.get("NOT"), e);           // !e
+            Node c = new Node(ValidNode.ValidTypes.get("COND"), notE, b);       // if (!e) break;
 
-            c.addNode(e);
-            c.addNode(i);
-            c.addNode(b);
             l.addNode(i);
             l.addNode(c);
 
