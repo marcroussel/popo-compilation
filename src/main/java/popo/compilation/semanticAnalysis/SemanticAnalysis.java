@@ -77,6 +77,14 @@ public class SemanticAnalysis {
                 // Déclaration de l'identificateur de la fonction
                 Symbol funcToDeclare = SymbolTable.declare(N.Ident);
                 funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION");
+                
+                if (N.Ident.equals("main")) {
+                    for(Node c : N.children){
+                        if (c.type == ValidNode.ValidTypes.get("DECLARATION")){
+                            throw new SemanticException("Function 'main' must be declared 'int main()' without parameters, at line: " + N.lineNumber);
+                        }
+                    }
+                }
 
                 // Réinitialisation du nombre des variables
                 // On déclare une stack à part entière pour les fonctions
