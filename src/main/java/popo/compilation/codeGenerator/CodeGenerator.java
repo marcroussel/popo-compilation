@@ -2,7 +2,6 @@ package popo.compilation.codeGenerator;
 
 import java.util.HashMap;
 
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.node.Node;
 import popo.compilation.semanticAnalysis.SemanticAnalysis;
 

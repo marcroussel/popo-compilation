@@ -1,6 +1,5 @@
 package popo.compilation.semanticAnalysis;
 
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.node.Node;
 import popo.compilation.node.ValidNode;
 import popo.compilation.symbol.Symbol;
@@ -77,7 +76,7 @@ public class SemanticAnalysis {
 
                 // Déclaration de l'identificateur de la fonction
                 Symbol funcToDeclare = SymbolTable.declare(N.Ident);
-                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION"); // À voir si c'est inutile ou pas
+                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION");
 
                 // Réinitialisation du nombre des variables
                 // On déclare une stack à part entière pour les fonctions
