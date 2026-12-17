@@ -116,13 +116,20 @@ public class SyntaxAnalysis {
             Node c = new Node(ValidNode.ValidTypes.get("COND"));
             Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
 
+            // Rajout d'un node Drop, avec l'expression de l'incrémentation (e3) en enfant
+            // afin de supprimer la nouvelle valeur de l'itérateur, à chaque fin d'itération,
+            // dans l'objectif d'éviter de saturer la pile de la machine
             s2.addNode(i);
-            s2.addNode(e3);
+            s2.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e3));
+
             c.addNode(e2);
             c.addNode(s2);
             c.addNode(b);
             l.addNode(c);
-            s1.addNode(e1);
+
+            // Même démarche, pour supprimer la valeur de e1, à la fin de la boucle
+            s1.addNode(new Node(ValidNode.ValidTypes.get("DROP"), e1));
+
             s1.addNode(l);
 
             return s1;

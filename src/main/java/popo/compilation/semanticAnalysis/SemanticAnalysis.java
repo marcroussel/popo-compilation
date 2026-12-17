@@ -1,6 +1,5 @@
 package popo.compilation.semanticAnalysis;
 
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.node.Node;
 import popo.compilation.node.ValidNode;
 import popo.compilation.symbol.Symbol;
@@ -75,12 +74,9 @@ public class SemanticAnalysis {
 
             case 26: // FUNC
 
-                DebugLogger.log("[SEMANTIC] Function declaration detected: " + N.Ident);
-
-
                 // Déclaration de l'identificateur de la fonction
                 Symbol funcToDeclare = SymbolTable.declare(N.Ident);
-                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION"); // À voir si c'est inutile ou pas
+                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION");
 
                 // Réinitialisation du nombre des variables
                 // On déclare une stack à part entière pour les fonctions
@@ -94,15 +90,9 @@ public class SemanticAnalysis {
                 // Le seul enfant de N est un "block" contenant
                 // toutes les déclarations de paramètres + 1 nœud instruction
                 N.nbVar = nbVar - (N.children.getFirst().nbChildren - 1);
-
-                DebugLogger.log("[SEMANTIC] " + nbVar + " variables declared for function " + N.Ident);
-                DebugLogger.log("[SEMANTIC] " + N.nbVar + " variables for the node");
-
                 break;
 
             case 27: // CALL
-
-                DebugLogger.log("[SEMANTIC] Function call detected: " + N.children.getFirst().Ident);
 
                 // Vérification que l'identificateur n'est pas une référence à une variable
                 if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {

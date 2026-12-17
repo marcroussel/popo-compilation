@@ -1,7 +1,6 @@
 package popo.compilation;
 
 import popo.compilation.codeGenerator.CodeGenerator;
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.symbol.SymbolTable;
 import popo.compilation.token.ValidTokens;
 
@@ -20,7 +19,6 @@ public class Main {
         }
 
         // Importation et début de lecture du fichier à compiler
-        DebugLogger.log("[DEBUG] Compiling file: " + args[0]);
         init(args[0]);
 
         // Déclaration de la portée globale du programme

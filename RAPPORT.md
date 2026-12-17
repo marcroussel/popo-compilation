@@ -108,7 +108,7 @@ Tous types d'expressions mathématiques avec les symboles suivants sont support�
 #### 2.1.2. Ce qui ne fonctionne pas
 - Les opérateurs `&&` et `||` évaluent toujours leurs deux membres :
     - `(a = 0) && (b = 5);` assigne `5` à `b` quand même, chose qui ne devrait pas être permise
-- Dicisions par zeros ne sont pas détecté car le calcul se fait à l'exécution de l'exécutable sur la machine virtuelle :
+- Les divisions par zeros ne sont pas détectées car le calcul se fait à l'exécution de l'exécutable sur la machine virtuelle :
     - `1 / 0` , `1 / (5-5)`, ... sont accepté par le compilateur et font planter la machine virtuelle à l'exécution.
 - Les constantes supérieures à `2147483647` font planter le compilateur
 
