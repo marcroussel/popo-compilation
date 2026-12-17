@@ -1,4 +1,5 @@
-# popo-compilation
+# Compilateur C-- 
+Mathéo Romano & Marc Roussel - APP4 IIM - 2026-2027 - Polytech Paris-Saclay
 
 ## Sommaire
 - [I. Comment faire fonctionner notre projet](#i-comment-faire-fonctionner-notre-projet)
@@ -31,7 +32,7 @@ Pour installer les dépendances nécessaires :
   
     # Installer Java et Maven
     sdk install java 26-tem
-    sdk install maven 3.9.11
+    sdk install maven 3.9.16
   
     # Vérifier la présence de Java et Maven
     java -version && mvn -v
@@ -103,14 +104,23 @@ mvn test
 
 Pour compiler fichier `test.c` et générer un exécutable (*avec les inst) `test.txt` avec notre projet, lancer la commande suivante dans un terminal :
 ```bash
-mvn -q exec:exec -Dexec.executable=java -Dexec.args="-cp %classpath popo.compilation.Main /chemin/vers/le/fichier/test.c" > test.txt
+java -cp target/classes popo.compilation.Main /chemin/vers/le/fichier/test.c > test.txt
 ```
+> Le projet doit avoir été compilé au préalable (`mvn clean compile`). Seules les instructions machine sont écrites dans `test.txt` : les erreurs restent affichées dans le terminal.
+> On n'utilise pas `mvn exec:exec` ici, car Maven réécrit les erreurs du programme sur sa sortie standard, et elles finiraient dans `test.txt`.
 
 Puis pour lancer l'exécutable :
 ```bash
 cd ./msm
-gcc msm.c -o msm.exe
+gcc msm.c -o msm.exe # Optionnel, si besoin de recompiler la machine 
 ./msm.exe /chemin/vers/le/fichier/test.txt
+```
+
+**Exemple :**
+```bash
+java -cp target/classes popo.compilation.Main src/main/resources/samples/test_functions.c > test.txt
+
+./msm/msm.exe ./test.txt
 ```
 
 ## II. Ce que contient l'archive `.zip` : Arborescence du projet
