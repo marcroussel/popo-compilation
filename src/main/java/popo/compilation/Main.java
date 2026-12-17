@@ -36,8 +36,7 @@ public class Main {
         System.out.println(".start");
 
         // Préparation de la fonction main dans la pile d'appel
-        // + On n'oublie pas le prefixe.
-        System.out.println("prep " + CodeGenerator.FUNC_PREFIX + "main");
+        System.out.println("prep main");
 
         // Jump vers les instructions de main
         // et consécration de la pile d'appel pour main.

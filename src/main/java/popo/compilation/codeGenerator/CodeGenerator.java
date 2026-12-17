@@ -14,10 +14,6 @@ public class CodeGenerator {
     public int nbBreak;
 
     public SemanticAnalysis semanticAnalysis;
-    
-    // pour eviter les labels de fonctions qui seraient reconnaissable par la machine
-    // cela empêche l'exécution de code non voulu, comme ( exemple : start)
-    public static final String FUNC_PREFIX = "f_";
 
     public static final HashMap<Integer, SimpleInstruction> InstructionSimples = new HashMap<>(); 
     static {
@@ -166,8 +162,8 @@ public class CodeGenerator {
 
                 case 26: // FUNC
 
-                    // Placement du tag de la fonction modifier avec le préfixe dans la pile d'appel
-                    System.out.println("." + FUNC_PREFIX + N.Ident);
+                    // Placement du tag de la fonction dans la pile d'appel
+                    System.out.println("." + N.Ident);
 
                     // Réservation du nombre de variables
                     System.out.println("resn " + N.nbVar);
@@ -187,8 +183,8 @@ public class CodeGenerator {
 
                 case 27: // CALL
 
-                    // Préparation à l'appel à la fonction : se sert du label modifié par le préfixe
-                    System.out.println("prep " + FUNC_PREFIX + N.children.getFirst().Ident);
+                    // Préparation à l'appel à la fonction
+                    System.out.println("prep " + N.children.getFirst().Ident);
 
                     // Rajout des expressions correspondant aux paramètres
                     // (on commence à partir du deuxième élément
