@@ -1,6 +1,5 @@
 package popo.compilation.semanticAnalysis;
 
-import popo.compilation.debug.DebugLogger;
 import popo.compilation.node.Node;
 import popo.compilation.node.ValidNode;
 import popo.compilation.symbol.Symbol;
@@ -10,8 +9,8 @@ import popo.compilation.syntaxAnalysis.SyntaxAnalysis;
 
 public class SemanticAnalysis {
 
-    // TODO : À voir si c'est mieux de le convertir en non-static
     public static int nbVar;
+    public static int loopDepth;
 
     public SyntaxAnalysis syntaxAnalysis;
 
@@ -26,6 +25,17 @@ public class SemanticAnalysis {
     public void semnode(Node N) {
 
         switch(N.type) {
+            case 12: // ASSIGN
+                if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
+                    throw new SemanticException("Cannot assign value to non-reference variable, at line: " + N.lineNumber);
+                }
+
+                // Pour chaque enfant on fait semnode()
+                for (Node c : N.children) {
+                    semnode(c);
+                }
+                break;
+
             case 18: // BLOCK
 
                 // On commence une nouvelle portée de variables
@@ -62,16 +72,64 @@ public class SemanticAnalysis {
 
                 N.index = symbolToFind.index; // On transfère l'index de ce symbole sur la Pile, dans ce nœud
                 break;
-
-            case 12: // ASSIGN
-                if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
-                    throw new SemanticException("Cannot assign value to non-reference variable, at line: " + N.lineNumber);
-                }
-
-                // Pour chaque enfant on fait semnode()
+            
+            case 24: // LOOP
+                loopDepth++;
                 for (Node c : N.children) {
                     semnode(c);
                 }
+                loopDepth--;
+                break;
+
+            case 25: // BREAK
+                if (loopDepth == 0) {
+                    throw new SemanticException("'break' outside of a loop, at line: " + N.lineNumber);
+                }
+                break;
+            
+            case 26: // FUNC
+
+                // Déclaration de l'identificateur de la fonction
+                Symbol funcToDeclare = SymbolTable.declare(N.Ident);
+                funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION");
+
+                // Réinitialisation du nombre des variables
+                // On déclare une stack à part entière pour les fonctions
+                // Mais cela signifie qu'on ne peut pas accéder aux variables globales
+                nbVar = 0;
+                loopDepth = 0;
+
+                // On appelle semnode sur son premier enfant
+                semnode(N.children.getFirst());
+
+                // Définition du nombre de variables de la fonction (nb Variables - nb Paramètres)
+                // Le seul enfant de N est un "block" contenant
+                // toutes les déclarations de paramètres + 1 nœud instruction
+                N.nbVar = nbVar - (N.children.getFirst().nbChildren - 1);
+                break;
+
+            case 27: // CALL
+
+                // Vérification que l'identificateur n'est pas une référence à une variable
+                if (N.children.getFirst().type != ValidNode.ValidTypes.get("REFERENCE")) {
+                    throw new SemanticException("Cannot call reference variable as a function, at line: " + N.lineNumber);
+                }
+
+                // Vérification que cet identificateur du premier enfant (étant une REFERENCE) existe bien
+                // Sinon, une exception sera levée par find()
+                Symbol f = SymbolTable.find(N.children.getFirst().Ident);
+
+                // Vérification que le symbole soit bien assimilé à une fonction
+                if (f.type != ValidSymbol.ValidTypes.get("FUNCTION")) {
+                    throw new SemanticException("'" + N.Ident + "' is not a function, at line: " + N.lineNumber);
+                }
+
+                // Parcours de semnode sur les enfants (les paramètres) de call
+                // Sauf le premier, qui est l'identificateur de la fonction
+                for (int i = 1; i < N.nbChildren; i++) {
+                    semnode(N.children.get(i));
+                }
+
                 break;
 
             default:
@@ -84,8 +142,14 @@ public class SemanticAnalysis {
     }
 
     public Node AnaSem() {
-        Node N = this.syntaxAnalysis.AnaSyntax(); // Génération de l'arbre d'analyse syntaxique
+
+        // Génération de l'arbre d'analyse syntaxique
+        Node N = this.syntaxAnalysis.AnaSyntax();
+
+        // Exécution de l'analyse sémantique
         semnode(N);
+
+        // Renvoi de l'arbre
         return N;
     }
 }

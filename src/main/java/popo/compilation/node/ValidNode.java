@@ -34,6 +34,9 @@ public class ValidNode {
         ValidTypes.put("COND", 23);
         ValidTypes.put("LOOP", 24);
         ValidTypes.put("BREAK", 25);
+        ValidTypes.put("FUNC", 26);
+        ValidTypes.put("CALL", 27);
+        ValidTypes.put("RETURN", 28);
     }
     public static final HashMap<ValidTokens, NodeInfo> OP = new HashMap<>(ValidTypes.size());
     static {
@@ -58,7 +61,7 @@ public class ValidNode {
         
         //Prio : 3
         OP.put(ValidTokens.AND, new NodeInfo(ValidTokens.AND, 3, 1, 13));
-        OP.put(ValidTokens.NOT, new NodeInfo(ValidTokens.NOT, 3, 1, 15));
+        // OP.put(ValidTokens.NOT, new NodeInfo(ValidTokens.NOT, 3, 1, 15));
         
         //Prio : 2
         OP.put(ValidTokens.OR, new NodeInfo(ValidTokens.OR, 2, 1, 14));

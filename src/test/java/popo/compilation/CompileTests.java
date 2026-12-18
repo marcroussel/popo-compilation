@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -19,6 +18,9 @@ public class CompileTests {
 
     private static final Path ROOT = Path.of("").toAbsolutePath();
     private static final Path MSM_DIR = ROOT.resolve("msm");
+
+    /** Répertoire (dans src/test/resources) contenant c-files, results et outputs : le repo compil-tests-resources */
+    private static final String TESTS_RESOURCES = "/ressources-tests";
 
     /**
      * Démarre un processus, en exécutant la commande cmd passée en paramètres, dans un répertoire de la machine spécifié
@@ -47,7 +49,7 @@ public class CompileTests {
     void compile(Path path) throws RuntimeException {
         try {
             String name = path.getFileName().toString().replaceFirst("\\.c$", "");
-            Path res = path.getParent().getParent();                    // .../src/test/resources
+            Path res = path.getParent().getParent();                    // .../src/test/resources/ressources-tests
 
             // 1. Compilation avec Main dans une JVM séparée
             String asm = run(List.of(
@@ -79,21 +81,10 @@ public class CompileTests {
      */
     Stream<Path> getTestFiles() throws IOException, URISyntaxException {
         return Files.find(
-                Path.of(getClass().getResource("/c-files").toURI()),
+                Path.of(getClass().getResource(TESTS_RESOURCES + "/c-files").toURI()),
                 Integer.MAX_VALUE,
                 (path, bfa) -> path.toString().endsWith(".c") && bfa.isRegularFile()
         );
-    }
-
-    // TODO provisoire (debug) : à supprimer
-    /** Nom du fichier de test à déboguer (sans l'extension .c) */
-    private static final String DEBUG_FILE = "22_espaces_commentaires";
-
-    /** Compile uniquement le fichier DEBUG_FILE. Modifier la constante ci-dessus pour changer de fichier. */
-    @Test
-    void compileOne() throws IOException, URISyntaxException {
-        Path file = Path.of(getClass().getResource("/c-files").toURI()).resolve(DEBUG_FILE + ".c");
-        compile(file);
     }
 
     @TestFactory

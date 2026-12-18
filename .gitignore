@@ -27,5 +27,5 @@ target
 *.txt
 ._msm
 msm
-src/test/resources/
-tests_Claud
+
+src/test/resources/ressources-tests/
