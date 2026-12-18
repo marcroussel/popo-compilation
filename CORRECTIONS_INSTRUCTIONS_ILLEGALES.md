@@ -26,7 +26,7 @@ OP.put(ValidTokens.AND, new NodeInfo(ValidTokens.AND, 3, 1, 13));
 OP.put(ValidTokens.NOT, new NodeInfo(ValidTokens.NOT, 3, 1, 15));   // <- en trop
 ```
 
-Quand `EE()` lit `5 ! 3`, il voit `!` dans `OP` et construit un nœud `NOT` à **deux** enfants. Le code produit est `push 5`, `push 3`, `not` : le 5 reste en trop sur la pile, et aucune erreur n'est levée.
+Quand `EE()` lit `5 ! 3`, il voit `!` dans `OP` et construit un noeud `NOT` à **deux** enfants. Le code produit est `push 5`, `push 3`, `not` : le 5 reste en trop sur la pile, et aucune erreur n'est levée.
 
 Le `!` unaire n'a pas besoin de cette ligne : il est déjà traité dans `P()`.
 
@@ -126,7 +126,7 @@ Pour `a / b`, la seule solution est d'ajouter un test dans le code produit : si 
 
 Dans `CodeGenerator.java` :
 
-1. **Retirer `DIV` et `MOD` des instructions simples**. Sinon, ces nœuds sont traités par le premier `if` de `genNode()` et n'arrivent jamais dans le `switch` :
+1. **Retirer `DIV` et `MOD` des instructions simples**. Sinon, ces noeuds sont traités par le premier `if` de `genNode()` et n'arrivent jamais dans le `switch` :
    ```java
    // InstructionSimples.put(4, new SimpleInstruction(4, "", "div"));
    // InstructionSimples.put(5, new SimpleInstruction(5, "", "mod"));

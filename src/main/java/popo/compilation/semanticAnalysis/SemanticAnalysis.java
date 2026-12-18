@@ -19,7 +19,7 @@ public class SemanticAnalysis {
     }
 
     /**
-     * Réalise l'analyse sémantique de l'arbre, nœud par nœud
+     * Réalise l'analyse sémantique de l'arbre, noeud par noeud
      * @param N la racine de l'arbre à analyser
      */
     public void semnode(Node N) {
@@ -70,7 +70,7 @@ public class SemanticAnalysis {
                     throw new SemanticException("Cannot assign value to non-reference variable, at line: " + N.lineNumber);
                 }
 
-                N.index = symbolToFind.index; // On transfère l'index de ce symbole sur la Pile, dans ce nœud
+                N.index = symbolToFind.index; // On transfère l'index de ce symbole sur la Pile, dans ce noeud
                 break;
             
             case 24: // LOOP
@@ -104,7 +104,7 @@ public class SemanticAnalysis {
 
                 // Définition du nombre de variables de la fonction (nb Variables - nb Paramètres)
                 // Le seul enfant de N est un "block" contenant
-                // toutes les déclarations de paramètres + 1 nœud instruction
+                // toutes les déclarations de paramètres + 1 noeud instruction
                 N.nbVar = nbVar - (N.children.getFirst().nbChildren - 1);
                 break;
 

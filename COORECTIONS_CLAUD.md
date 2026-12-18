@@ -273,7 +273,7 @@ public static Symbol find(String ident, int line) throws SymbolException {
 }
 ```
 
-Dans `SemanticAnalysis.java`, on appelle `SymbolTable.declare(N.Ident, N.lineNumber)` et `SymbolTable.find(N.Ident, N.lineNumber)`. Les nœuds `REFERENCE` et `DECLARATION` créés par `A()` et `I()` ont déjà leur `lineNumber` ; il faut le remplir aussi pour les nœuds `FUNC` et pour les paramètres, dans `F()` (cf. le code de la [correction 19](#19-corps-sans-accolades-et-paramètre-masqué)).
+Dans `SemanticAnalysis.java`, on appelle `SymbolTable.declare(N.Ident, N.lineNumber)` et `SymbolTable.find(N.Ident, N.lineNumber)`. Les noeuds `REFERENCE` et `DECLARATION` créés par `A()` et `I()` ont déjà leur `lineNumber` ; il faut le remplir aussi pour les noeuds `FUNC` et pour les paramètres, dans `F()` (cf. le code de la [correction 19](#19-corps-sans-accolades-et-paramètre-masqué)).
 
 ### Résultat
 
@@ -596,7 +596,7 @@ On déplace la lecture d'une déclaration dans une nouvelle méthode `D()` de `S
     a, b = 5, c   (avec ou sans valeur initiale)
 */
 public Node D() {
-    Node N = new Node(ValidNode.ValidTypes.get("SEQUENCE")); // Nœud séquence : un fils DECLARATION par variable
+    Node N = new Node(ValidNode.ValidTypes.get("SEQUENCE")); // Noeud séquence : un fils DECLARATION par variable
 
     do {
         // L'identificateur est lu avant d'être consommé, et de passer au token suivant
@@ -665,7 +665,7 @@ Il y a deux solutions possibles :
 - détecter à la compilation toute lecture d'une variable avant sa première affectation : c'est la solution décrite dans `CORRECTIONS_INSTRUCTIONS_ILLEGALES.md`, plus complète, mais plus complexe ;
 - plus simple : donner la valeur 0 à toute variable au moment de sa déclaration. C'est celle qui est testée ici.
 
-Dans `SemanticAnalysis.java`, `case 19: // DECLARATION`, on garde l'index de la variable dans le nœud :
+Dans `SemanticAnalysis.java`, `case 19: // DECLARATION`, on garde l'index de la variable dans le noeud :
 
 ```java
 symbolToDeclare.index = nbVar;
@@ -684,7 +684,7 @@ case 19: // DECLARATION
     break;
 ```
 
-Attention : les paramètres sont aussi des nœuds `DECLARATION`, et ils ne doivent **pas** être remis à 0, puisqu'ils contiennent les arguments. Le cas `FUNC` doit donc sauter les `nbParams` premiers enfants de son bloc :
+Attention : les paramètres sont aussi des noeuds `DECLARATION`, et ils ne doivent **pas** être remis à 0, puisqu'ils contiennent les arguments. Le cas `FUNC` doit donc sauter les `nbParams` premiers enfants de son bloc :
 
 ```java
 // Les paramètres (premiers enfants du bloc) ne génèrent pas de code :
@@ -739,7 +739,7 @@ static {
 }
 ```
 
-Dans `SyntaxAnalysis.java`, tout est traduit en nœuds qui existent déjà (`ASSIGN` et une opération) : l'analyse sémantique et la génération de code n'ont donc rien à changer.
+Dans `SyntaxAnalysis.java`, tout est traduit en noeuds qui existent déjà (`ASSIGN` et une opération) : l'analyse sémantique et la génération de code n'ont donc rien à changer.
 
 ```java
 /**
@@ -870,7 +870,7 @@ while (!this.lexicalAnalysis.check(ValidTokens.RBRACE)) {
 
 ### Cause
 
-Les tokens `BREAK` et `CONTINUE` existent dans l'analyse lexicale, et le nœud `BREAK` existe déjà (les boucles l'utilisent pour sortir quand la condition est fausse), mais `I()` ne les reconnaît pas.
+Les tokens `BREAK` et `CONTINUE` existent dans l'analyse lexicale, et le noeud `BREAK` existe déjà (les boucles l'utilisent pour sortir quand la condition est fausse), mais `I()` ne les reconnaît pas.
 
 Pour `continue`, il y a une difficulté en plus : il ne saute pas au même endroit selon la boucle.
 - `while` : au test de la condition, au début de la boucle ;
@@ -879,7 +879,7 @@ Pour `continue`, il y a une difficulté en plus : il ne saute pas au même endro
 
 ### Correction
 
-Dans `ValidNode.java`, deux nouveaux types de nœuds :
+Dans `ValidNode.java`, deux nouveaux types de noeuds :
 
 ```java
 ValidTypes.put("CONTINUE", 29);
@@ -904,7 +904,7 @@ if (this.lexicalAnalysis.check(ValidTokens.CONTINUE)) {
 }
 ```
 
-et chaque boucle reçoit un nœud `CONTINUE_POINT`, là où `continue` doit arriver :
+et chaque boucle reçoit un noeud `CONTINUE_POINT`, là où `continue` doit arriver :
 
 | Boucle | Arbre actuel | Arbre corrigé |
 |---|---|---|
@@ -915,7 +915,7 @@ et chaque boucle reçoit un nœud `CONTINUE_POINT`, là où `continue` doit arri
 Dans `SemanticAnalysis.java`, on refuse `break` et `continue` en dehors d'une boucle : sinon, le code saute vers l'étiquette d'une autre boucle, ou vers une étiquette qui n'existe pas.
 
 ```java
-// Nombre de boucles qui contiennent le nœud en cours d'analyse (pour break et continue)
+// Nombre de boucles qui contiennent le noeud en cours d'analyse (pour break et continue)
 public static int loopDepth;
 ...
 case 24: // LOOP
@@ -1004,7 +1004,7 @@ this.lexicalAnalysis.accept(ValidTokens.RPAREN);
 Node i = I();
 ```
 
-Les nœuds `DROP` sont maintenant créés ici : `init` et `e3` sont ajoutés tels quels dans l'arbre. Enfin, le `for` est placé dans un `BLOCK`, et non plus dans une `SEQUENCE`, pour que la variable déclarée dans l'initialisation n'existe que dans la boucle, comme en C :
+Les noeuds `DROP` sont maintenant créés ici : `init` et `e3` sont ajoutés tels quels dans l'arbre. Enfin, le `for` est placé dans un `BLOCK`, et non plus dans une `SEQUENCE`, pour que la variable déclarée dans l'initialisation n'existe que dans la boucle, comme en C :
 
 ```java
 Node s1 = new Node(ValidNode.ValidTypes.get("BLOCK"));
@@ -1156,7 +1156,7 @@ int g(int a) { int a; ... }         // accepté, refusé en C (a est déjà déc
 
 ### Cause
 
-`F()` lit le corps avec `I()`, qui accepte n'importe quelle instruction. Et quand le corps est un bloc, `I()` crée un deuxième nœud `BLOCK`, à l'intérieur du `BLOCK` des paramètres : l'analyse sémantique ouvre alors une nouvelle portée, où `int a` peut masquer le paramètre.
+`F()` lit le corps avec `I()`, qui accepte n'importe quelle instruction. Et quand le corps est un bloc, `I()` crée un deuxième noeud `BLOCK`, à l'intérieur du `BLOCK` des paramètres : l'analyse sémantique ouvre alors une nouvelle portée, où `int a` peut masquer le paramètre.
 
 De plus, le nombre de variables locales est calculé avec `N.nbVar = nbVar - (N.children.getFirst().nbChildren - 1);`, ce qui suppose que le bloc contient exactement les paramètres, plus une seule instruction.
 
@@ -1395,11 +1395,11 @@ if (N.Ident.equals("main") && (N.nbParams > 0 || N.isVoid)) {
 
 ### Cause
 
-Le cas `CALL` utilise `N.Ident` et `N.lineNumber` du nœud `CALL`, qui n'a ni l'un ni l'autre : le nom de la fonction est dans son premier enfant. Le cas `REFERENCE` reprend le message de `ASSIGN`.
+Le cas `CALL` utilise `N.Ident` et `N.lineNumber` du noeud `CALL`, qui n'a ni l'un ni l'autre : le nom de la fonction est dans son premier enfant. Le cas `REFERENCE` reprend le message de `ASSIGN`.
 
 ### Correction
 
-Dans `SyntaxAnalysis.S()`, on donne une ligne au nœud `CALL` :
+Dans `SyntaxAnalysis.S()`, on donne une ligne au noeud `CALL` :
 
 ```java
 Node c = new Node(ValidNode.ValidTypes.get("CALL"), a);

@@ -4,6 +4,7 @@ import java.util.HashMap;
 
 import popo.compilation.token.ValidTokens;
 
+// Class qui definit les types valides de Noed qu'on peut utiliser.
 public class ValidNode {
     public static final HashMap<String, Integer> ValidTypes = new HashMap<>();
     static {

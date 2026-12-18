@@ -1,6 +1,7 @@
 package popo.compilation.syntaxAnalysis;
 
 import popo.compilation.lexicalAnalysis.LexicalAnalysis;
+import popo.compilation.lexicalAnalysis.LexicalException;
 import popo.compilation.node.Node;
 import popo.compilation.node.NodeInfo;
 import popo.compilation.node.ValidNode;
@@ -19,6 +20,10 @@ public class SyntaxAnalysis {
         return this.F();
     }
 
+    /**
+     * Analyse syntaxique pour un noeud de fonction 
+     * @throws SyntaxException quand le format de la déclaration n'est pas le bon.
+    */
     public Node F() {
         this.lexicalAnalysis.accept(ValidTokens.INT);
         this.lexicalAnalysis.accept(ValidTokens.IDENT);
@@ -52,7 +57,7 @@ public class SyntaxAnalysis {
     }
 
     /* 
-        Analyse syntaxique pour un nœud d'instruction 
+        Analyse syntaxique pour un noeud d'instruction 
     */
     public Node I() {
         // Instruction vide : ";" seul
@@ -87,7 +92,7 @@ public class SyntaxAnalysis {
             // Puis, on analyse les instructions
             Node i1 = I();
 
-            // On commence à construire notre nœud
+            // On commence à construire notre noeud
             // (avec un nouveau type 'conditionnelle')
             Node N = new Node(ValidNode.ValidTypes.get("COND"), e, i1);
 
@@ -100,6 +105,7 @@ public class SyntaxAnalysis {
             return N;
         }
 
+        // Détection de boucle (for)
         if (this.lexicalAnalysis.check(ValidTokens.FOR)) {
             this.lexicalAnalysis.accept(ValidTokens.LPAREN);
             Node e1 = E();
@@ -177,6 +183,7 @@ public class SyntaxAnalysis {
             return l;
         }
 
+        // Détection de l'instruction 'break'
         if (this.lexicalAnalysis.check(ValidTokens.BREAK)) {
             this.lexicalAnalysis.accept(ValidTokens.SEMI);
             Node b = new Node(ValidNode.ValidTypes.get("BREAK"));
@@ -185,12 +192,12 @@ public class SyntaxAnalysis {
             return b;
         }
 
-        // Code de détection d'une déclaration de variable
+        // Détection d'une déclaration de variable
         if (this.lexicalAnalysis.check(ValidTokens.INT)) {
 
-            Node N = new Node(ValidNode.ValidTypes.get("SEQUENCE")); // Nœud séquence : un fils DECLARATION par variable
+            Node N = new Node(ValidNode.ValidTypes.get("SEQUENCE")); // Noeud séquence : un fils DECLARATION par variable
 
-            // Création de nœuds DECLARATION, jusqu'à ne plus trouver de virgule
+            // Création de noeuds DECLARATION, jusqu'à ne plus trouver de virgule
             do {
                 // L'identificateur est lu avant d'être consommé, et de passer au token suivant
                 String ident = this.lexicalAnalysis.currentToken.ident;
@@ -206,6 +213,7 @@ public class SyntaxAnalysis {
             return N;
         }
 
+        // Détection de l'instruction 'return'
         if (this.lexicalAnalysis.check(ValidTokens.RETURN)) {
             Node e = E();
             this.lexicalAnalysis.accept(ValidTokens.SEMI);
@@ -219,16 +227,16 @@ public class SyntaxAnalysis {
     }
 
     /**
-     * Analyse syntaxique pour un nœud d'expression
+     * Analyse syntaxique pour un noeud d'expression
     */
     public Node E() {
         return EE(0);
     }
 
     /**
-     * Analyse syntaxique pour un nœud d'expression nécessitant la gestion des priorités
+     * Analyse syntaxique pour un noeud d'expression nécessitant la gestion des priorités
      * @param pmin La priorité minimale pour l'analyse des expressions
-     * @return Le nœud représentant l'expression analysée
+     * @return Le noeud représentant l'expression analysée
      */
     public Node EE(int pmin) {
         Node a1 = P();
@@ -247,7 +255,7 @@ public class SyntaxAnalysis {
     }
 
     /* 
-        Analyse syntaxique pour un nœud primaire (constante, parenthèse, etc.)
+        Analyse syntaxique pour un noeud primaire (constante, parenthèse, etc.)
     */
     public Node P() {
 
@@ -272,7 +280,7 @@ public class SyntaxAnalysis {
         // Détection d'un appel à une fonction
         if (this.lexicalAnalysis.check(ValidTokens.LPAREN)) {
 
-            // Création du nœud de type Call, avec l'atome
+            // Création du noeud de type Call, avec l'atome
             // (le nom de la fonction à appeler) en premier enfant
             Node c = new Node(ValidNode.ValidTypes.get("CALL"), a);
 
@@ -297,7 +305,7 @@ public class SyntaxAnalysis {
     }
 
     /* 
-        Analyse syntaxique pour un nœud atomique (constante ou parenthèse)
+        Analyse syntaxique pour un noeud atomique (constante ou parenthèse)
     */
     public Node A() {
 

@@ -3,12 +3,11 @@ package popo.compilation.codeGenerator;
 import java.util.HashMap;
 
 import popo.compilation.node.Node;
-import popo.compilation.node.ValidNode;
 import popo.compilation.semanticAnalysis.SemanticAnalysis;
 
 public class CodeGenerator {
 
-    // Compteurs des labels
+    // Compteurs des labels, boucles et d'instructions break
     public int nbLabelCond;
     public int nbLabelLoop;
     public int nbBreak;
@@ -40,9 +39,9 @@ public class CodeGenerator {
 
     public CodeGenerator(String sourceFileName) {
         this.semanticAnalysis = new SemanticAnalysis(sourceFileName);
-        this.nbLabelCond = 0; // Initialisation du nombre de labels pour les conditionnelles
-        this.nbLabelLoop = 0; // Initialisation du nombre de labels pour les boucles
-        this.nbBreak = 0; // Initialisation du nombre de breaks
+        this.nbLabelCond = 0;   // Initialisation du nombre de labels pour les conditionnelles
+        this.nbLabelLoop = 0;   // Initialisation du nombre de labels pour les boucles
+        this.nbBreak = 0;       // Initialisation du nombre de breaks
     }
 
     /* 
@@ -51,18 +50,18 @@ public class CodeGenerator {
     public void genCode() {
         Node A = this.semanticAnalysis.AnaSem(); // Génération de l'arbre d'analyse sémantique
 
-        // Génération de code par nœud
+        // Génération de code par noeud
         genNode(A);
     }
 
     /**
-     * Génération de code pour un nœud spécifique de l'arbre d'analyse sémantique 
-     * @param N Le nœud pour lequel générer le code
-     * @throws CodeGenException Si le type de nœud n'est pas géré
+     * Génération de code pour un noeud spécifique de l'arbre d'analyse sémantique 
+     * @param N Le noeud pour lequel générer le code
+     * @throws CodeGenException Si le type de noeud n'est pas géré
      */
     public void genNode(Node N) {
 
-        // Pour les nœuds d'instructions simples
+        // Pour les noeuds d'instructions simples
         if(InstructionSimples.containsKey(N.type)) {
             String prefixe = InstructionSimples.get(N.type).prefixe;
             if (prefixe != null && !prefixe.isEmpty()) {
@@ -74,7 +73,7 @@ public class CodeGenerator {
             System.out.println(InstructionSimples.get(N.type).suffixe + (N.value != null ? " " + N.value : ""));
         }
 
-        // Pour les nœuds particuliers ou nécessitant plusieurs instructions
+        // Pour les noeuds particuliers ou nécessitant plusieurs instructions
         else{
             switch (N.type) {
                 case 12: // ASSIGN
@@ -90,9 +89,6 @@ public class CodeGenerator {
                     break;
 
                 case 19: // DECLARATION
-                //     for (int i = 0; i < N.nbChildren; i++) {
-                //         genNode(N.children.get(i));
-                //     }
                      break;
 
                 case 20: // REFERENCE
@@ -167,10 +163,6 @@ public class CodeGenerator {
 
                     // Réservation du nombre de variables
                     System.out.println("resn " + N.nbVar);
-
-                    for  (int i = 0; i < N.nbChildren; i++) {
-                        Node.debugNode(N.children.get(i));
-                    }
 
                     // Génération du code des enfants de la fonction
                     genNode(N.children.getFirst());

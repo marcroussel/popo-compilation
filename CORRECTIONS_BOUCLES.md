@@ -138,13 +138,13 @@ jump b0           ; retour au début : la 1re copie est exécutée à nouveau
 
 Quand la condition est vraie, on exécute la 2e copie, puis on revient au début et on exécute la 1re copie **avant de refaire le test**. Le corps est donc exécuté deux fois entre deux tests. Avec `x < 4`, le test a lieu pour x = 1 (vrai), puis x passe à 2 et 3, test pour x = 3 (vrai), puis x passe à 4 et **5**, test pour x = 5 (faux).
 
-Effet secondaire : comme le même nœud `i` apparaît deux fois dans l'arbre, l'analyse sémantique le parcourt deux fois. Une variable déclarée dans le corps réserve alors deux cases de pile au lieu d'une.
+Effet secondaire : comme le même noeud `i` apparaît deux fois dans l'arbre, l'analyse sémantique le parcourt deux fois. Une variable déclarée dans le corps réserve alors deux cases de pile au lieu d'une.
 
 ### Correction
 
 Le corps ne doit apparaître **qu'une seule fois**, avant le test. Après le corps, il suffit de sortir de la boucle si la condition est fausse : `LOOP( i , COND( !e , BREAK ) )`.
 
-Dans `SyntaxAnalysis.java`, remplacer la construction des nœuds du `do ... while` par :
+Dans `SyntaxAnalysis.java`, remplacer la construction des noeuds du `do ... while` par :
 
 ```java
 Node l = new Node(ValidNode.ValidTypes.get("LOOP"));
@@ -172,7 +172,7 @@ jump b0
 .e0
 ```
 
-Il n'y a rien à changer dans la génération de code : un `COND` à deux enfants (sans `else`) et le nœud `NOT` sont déjà gérés.
+Il n'y a rien à changer dans la génération de code : un `COND` à deux enfants (sans `else`) et le noeud `NOT` sont déjà gérés.
 
 > Variante possible, sans `NOT` : `COND( e , SEQUENCE vide , BREAK )`. Une `SEQUENCE` sans enfant ne génère aucun code, donc la branche « vraie » ne fait rien et la branche « fausse » sort de la boucle. Cette version produit une instruction `jump` de plus.
 
@@ -196,7 +196,7 @@ La même boucle écrite avec un `while` fonctionne.
 
 ### Cause
 
-Une assignation est une expression : `x = x + 1` génère `... dup set 0`, et laisse donc la nouvelle valeur de `x` sur la pile. Quand l'assignation est une instruction (`x = x + 1;`), `I()` l'entoure d'un nœud `DROP`, qui retire cette valeur (`drop 1`). C'est pour cela que le `while` fonctionne.
+Une assignation est une expression : `x = x + 1` génère `... dup set 0`, et laisse donc la nouvelle valeur de `x` sur la pile. Quand l'assignation est une instruction (`x = x + 1;`), `I()` l'entoure d'un noeud `DROP`, qui retire cette valeur (`drop 1`). C'est pour cela que le `while` fonctionne.
 
 Le `for`, lui, place directement les expressions `e1` (initialisation) et `e3` (incrémentation) dans les séquences, **sans `DROP`** :
 
@@ -227,7 +227,7 @@ La mémoire de msm fait 65 536 cases (`N = 1 << 16` dans `msm.c`). La pile part 
 
 ### Correction
 
-Entourer `e1` et `e3` d'un nœud `DROP`, exactement comme le fait `I()` pour une instruction-expression. Dans `SyntaxAnalysis.java` (partie `for`) :
+Entourer `e1` et `e3` d'un noeud `DROP`, exactement comme le fait `I()` pour une instruction-expression. Dans `SyntaxAnalysis.java` (partie `for`) :
 
 ```java
 s2.addNode(i);

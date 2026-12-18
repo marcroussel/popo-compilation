@@ -12,10 +12,10 @@ public enum ValidTokens {
     // Opérateurs arithmétiques
     PLUS,       // +
     MINUS,      // -
-    MUL,        // *  (multiplication ET déréférencement de pointeur, ex: *p)
-    DIV,        // /  (utilisable aussi pour détecter des commentaires)
-    MOD,        // %  (modulo)
-    AMP,        // &  (adresse d'une variable, ex: &x — aussi utilisable en ET binaire)
+    MUL,        // *  
+    DIV,        // /  
+    MOD,        // % 
+    AMP,        // &  (ET binaire)
 
     // Comparateurs
     LT,         // <
@@ -24,7 +24,7 @@ public enum ValidTokens {
     GE,         // >=
     EQ,         // ==
     NEQ,        // !=
-    ASSIGN,     // =  (affectation)
+    ASSIGN,     // =  
 
     // Portes logiques
     AND,        // &&

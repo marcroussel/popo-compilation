@@ -2,6 +2,7 @@ package popo.compilation.node;
 
 import popo.compilation.token.ValidTokens;
 
+// Class facilitant l'utilisation des Noed dans la génération du code.
 public class NodeInfo {
     public ValidTokens TokenType;
     public int priority;

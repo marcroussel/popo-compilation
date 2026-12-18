@@ -47,7 +47,7 @@ fichier.c --> Analyse lexicale --> Analyse syntaxique --> Analyse sémantique --
 - **L'analyse lexicale** (`lexicalAnalysis/` et `token/`) découpe le texte du fichier en tokens : mots-clés, identificateurs, constantes, opérateurs et délimiteurs. Elle ignore les espaces et les commentaires.
 - **L'analyse syntaxique** (`syntaxAnalysis/` et `node/`) vérifie que la suite de tokens respecte la grammaire du langage, et construit l'arbre syntaxique par descente récursive. La priorité et l'associativité des opérateurs sont décrites dans la table `ValidNode.OP`.
 - **L'analyse sémantique** (`semanticAnalysis/` et `symbol/`) parcourt l'arbre avec la table des symboles : elle vérifie que chaque variable ou fonction utilisée a bien été déclarée, et attribue à chaque variable sa case dans la pile.
-- **La génération de code** (`codeGenerator/`) parcourt l'arbre annoté et écrit les instructions `msm` qui correspondent à chaque nœud.
+- **La génération de code** (`codeGenerator/`) parcourt l'arbre annoté et écrit les instructions `msm` qui correspondent à chaque noeud.
 
 Le Main traite le fichier fonction par fonction : pour chaque fonction, il enchaîne les quatre étapes, puis passe à la fonction suivante. Une fois toutes les fonctions compilées, il écrit le point d'entrée du programme (`.start`), qui appelle la fonction `main`, puis arrête la machine (`halt`).
 
@@ -437,7 +437,7 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
     ```
 > Malheureusement, mettre en place l'empêchement de cette instruction changerait considérablement l'architecture initiale de notre compilateur, ainsi que les instructions machines attendues par les tests généraux de Florian et Chloé. Nous avons donc renoncé à l'implémentation de cela. 
 ### 4.2. Difficultés rencontrées
-La principale difficulté a été la gestion du `else` qui est facultatif, il a donc fallu le traiter comme un troisième fils facultatif du nœud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
+La principale difficulté a été la gestion du `else` qui est facultatif, il a donc fallu le traiter comme un troisième fils facultatif du noeud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
 
 ## 5. Fonctionnalité 4 : Les boucles
 ### 5.1. Etat d'avancement
