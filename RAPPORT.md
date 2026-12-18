@@ -39,7 +39,7 @@
 
 ## 1. Organisation générale du projet
 ### 1.1 Architecture du compilateur
-Notre compilateur est écrit en `Java`. Il lit un fichier source écrit dans un sous-ensemble du langage C, et écrit sur la sortie standard le code de la machine virtuelle à pile `msm` (fournie dans le dossier `msm/`). La compilation se fait en quatre étapes successives, chacune rangée dans son propre package de `src/main/java/popo/compilation/` :
+Notre compilateur est écrit en Java. Il lit un fichier source écrit dans un semblant du langage C, et écrit sur la sortie standard le code de la machine virtuelle à pile `msm` (fournie dans le dossier `msm/`). La compilation se fait en quatre étapes successives, chacune rangée dans son propre package de `src/main/java/popo/compilation/` :
 ```
 fichier.c --> Analyse lexicale --> Analyse syntaxique --> Analyse sémantique --> Génération de code --> code msm
                   (tokens)              (arbre)            (arbre annoté)         (sortie standard)
@@ -49,7 +49,7 @@ fichier.c --> Analyse lexicale --> Analyse syntaxique --> Analyse sémantique --
 - **L'analyse sémantique** (`semanticAnalysis/` et `symbol/`) parcourt l'arbre avec la table des symboles : elle vérifie que chaque variable ou fonction utilisée a bien été déclarée, et attribue à chaque variable sa case dans la pile.
 - **La génération de code** (`codeGenerator/`) parcourt l'arbre annoté et écrit les instructions `msm` qui correspondent à chaque nœud.
 
-Le `Main` traite le fichier fonction par fonction : pour chaque fonction, il enchaîne les quatre étapes, puis passe à la fonction suivante. Une fois toutes les fonctions compilées, il écrit le point d'entrée du programme (`.start`), qui appelle la fonction `main`, puis arrête la machine (`halt`).
+Le Main traite le fichier fonction par fonction : pour chaque fonction, il enchaîne les quatre étapes, puis passe à la fonction suivante. Une fois toutes les fonctions compilées, il écrit le point d'entrée du programme (`.start`), qui appelle la fonction `main`, puis arrête la machine (`halt`).
 
 Chaque étape lève sa propre exception en cas d'erreur (`LexicalException`, `SyntaxException`, `SemanticException`, `SymbolException` ou `CodeGenException`), ce qui arrête la compilation.
 
@@ -75,7 +75,7 @@ Chaque étape lève sa propre exception en cas d'erreur (`LexicalException`, `Sy
     ```
 - L'instruction `debug`, qui affiche la valeur d'une expression lors de l'exécution sur la machine `msm` :
     - `debug 5;` et `debug(5);` affichent `5`
-- La structure d'un programme : une suite de fonctions, dont la fonction `main`, qui est appelée au lancement du programme (cf. "[6. Fonctionnalité 5 : Les fonctions](#6-fonctionnalité-5--les-fonctions)") :
+- La structure d'un programme : une suite de fonctions, dont la fonction `main`, qui est appelée au lancement du programme (voir section "[6. Fonctionnalité 5 : Les fonctions](#6-fonctionnalité-5--les-fonctions)") :
     ```c
         int main() {        // correct : le plus petit programme possible
         }
@@ -112,12 +112,14 @@ gcc msm/msm.c -o msm/msm                                            # compilatio
 ./msm/msm test.txt                                                  # exécution
 ```
 
-Chaque fonctionnalité décrite dans ce rapport est vérifiée par au moins un programme de test du dossier `tests_Claud/`, rangé par partie (`1_general`, `2_expressions`, ..., `6_fonctions`). En tête de chaque programme, on trouve la section du rapport qu'il vérifie et le résultat attendu. Pour lancer tous les tests, depuis la racine du projet :
-```bash
-java tests_Claud/RunTests.java
-```
-Les tests dont le nom contient `limite` vérifient les points des sections "Ce qui ne fonctionne pas" : ils testent le comportement actuel du compilateur, même quand il est incorrect.
+Pour tester les différentes fonctionnalités de notre compilateur, nous nous sommes basés principalement sur deux jeux de tests : 
 
+- Des tests partagés par Florian Barret et Chloé Charrier, trouvables dans le dossier `src/test/resources/ressources-tests`.
+- Des tests spécifiques à notre compilateur, qui nous permettent notamment d'identifier ce qui pourrait être implémenté, parmi les possibilités offertes par le langage C. Elles sont quant à elles trouvables dans `src/test/resources/ressources-tests-persos`.
+
+La classe de test `CompileTests` importe, pour chaque nom de test (par exemple : `01_constantes`), le fichier C associé (typiquement `c-files/01_constantes.c`, le compile avec notre compilateur, puis compare les instructions machines obtenues, avec celles attendues (par exemple dans `results/01_constantes.txt`). Enfin, une fois les instructions machine exécutées sur MSM, `CompileTests` compare les valeurs de sortie de notre programme avec celles attendues (trouvables par exemple dans `outputs/01_constantes.log`).
+
+La classe de test `CompileTestsPersos` parcourt quant à elle chaque fichier C de `ressources-tests-persos/c-files` (par exemple : `c-files/boucles/while.c`), le compile avec notre compilateur, puis exécute les instructions machine obtenues sur MSM. Contrairement à `CompileTests`, il n'existe pas de fichiers de résultats séparés : le résultat attendu est décrit dans les commentaires d'en-tête du fichier C lui-même (par exemple `// ATTENDU : 1 2 3`), et `CompileTestsPersos` compare les valeurs affichées par MSM avec celles-ci. Une même en-tête peut aussi indiquer qu'une erreur est attendue, à la compilation (`// ERREUR_COMPILATION : SyntaxException | texte`) ou à l'exécution (`// ERREUR_EXECUTION : texte`), auquel cas `CompileTestsPersos` vérifie que le type d'exception et le message obtenus correspondent bien.
 
 ## 2. Fonctionnalité 1 : Les expressions mathématiques
 ### 2.1. Etat d'avancement
@@ -180,27 +182,19 @@ Tous types d'expressions mathématiques avec les symboles suivants sont support�
 
 #### 2.1.2. Ce qui ne fonctionne pas
 - Les opérateurs `&&` et `||` évaluent toujours leurs deux membres :
-    - `(a = 0) && (b = 5);` assigne `5` à `b` quand même, chose qui ne devrait pas être permise
+    - `(a = 0) && (b = 5);` assigne quand même `5` à `b`, alors qu'en C le membre droit ne serait pas évalué.
 - Les divisions par zeros ne sont pas détectées car le calcul se fait à l'exécution de l'exécutable sur la machine virtuelle :
-    - `1 / 0` , `1 / (5-5)`, ... sont accepté par le compilateur et font planter la machine virtuelle à l'exécution.
-- Les constantes supérieures à `2147483647` font planter le compilateur
-<!-- [Claude] Remarques sur cette section :
-- "chose qui ne devrait pas être permise" : en C, cette instruction est permise, mais `b = 5` n'y est pas exécuté, car le membre droit d'un `&&` n'est évalué que si le membre gauche est vrai (évaluation paresseuse). Ce qui ne fonctionne pas chez nous, c'est que `b` reçoit quand même 5. Proposition : "assigne quand même `5` à `b`, alors qu'en C le membre droit ne serait pas évalué".
-- Fautes : "Les divisions par zeros" devient "Les divisions par zéro", et "sont accepté" devient "sont acceptées".
--->
+    - `1 / 0` , `1 / (5-5)`, ... sont acceptés par le compilateur et font planter la machine virtuelle à l'exécution.
+- Les constantes supérieures à `2147483647` font planter le compilateur. 
+> La raison pour laquelle nous n'avons pas pu prendre en compte ces cas est que nous n'avions pas trouvé de solutions simples et efficaces.
+
 
 ### 2.2. Difficultés rencontrées
 Au niveau de la génération des tokens, le plus difficile était de différencier les opérateurs arithmétiques et logiques. En effet, certains symboles sont utilisés pour les deux types d'opérations, comme le symbole `!` qui peut être utilisé pour l'opération logique `!=` ou pour l'opération unaire `!` ou alors l'opération de soustraction `2-1` qu'il faut différencier du "moins unaire" `-1`. Il a fallu mettre en place une logique pour différencier ces deux cas.
-<!-- [Claude] (Je te l'avais déjà signalé, je le remets au cas où.) Seule la différence entre `!` et `!=` est faite au niveau des tokens : LexicalAnalysis regarde le caractère suivant. Pour le moins, l'analyse lexicale produit le même token MINUS dans `2-1` et dans `-1` : c'est l'analyse syntaxique qui fait la différence (P() traite le moins unaire, EE() le moins binaire). -->
 
 ## 3. Fonctionnalité 2 : Les variables
 ### 3.1. Etat d'avancement
 Ici, que ce soit le fonctionnement de la table des symboles, la création, le stockage, l'utilisation de la valeur et la destruction des noms des variables, tout fonctionne correctement, avec quelques exceptions notifiées dans la section `3.1.2`.
-<!-- [Claude] Remarques sur ce paragraphe :
-- "la destruction des valeurs" est inexact : seuls les noms sont détruits (SymbolTable.end() dépile la table du bloc). Les cases de la pile ne sont jamais libérées ni réutilisées, car SemanticAnalysis.nbVar n'est jamais décrémenté.
-- Tous les exemples de cette partie doivent être écrits à l'intérieur d'un bloc { ... } : une déclaration en dehors de tout bloc fait planter le compilateur (j'ai ajouté ce point dans 3.1.2).
--->
-<!-- [Claude] Le commentaire ci-dessus est maintenant obsolète : tu as corrigé "la destruction des noms", et depuis l'ajout des fonctions, un programme est écrit dans des fonctions, donc le second point ne s'applique plus. Tu peux supprimer les deux commentaires. -->
 
 #### 3.1.1. Ce qui fonctionne
 - La déclaration des variables de type `int` (*integer*) locales uniques et multiples :
@@ -285,7 +279,6 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
             }
         }
     ```
-    <!-- [Claude] Faute : "le permier a" devient "le premier a". -->
 - L'impossibilité de l'utilisation d'une variable non déclarée :
     ```c
         int a;
@@ -320,20 +313,17 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
 #### 3.1.2. Ce qui ne fonctionne pas
 - Déclarer une variable tout en leur assignant une valeur sur la même ligne :
     - `int a = 5;` n'est pas supporté par le compilateur
-- Déclarer une variable en dehors de tout bloc : la table des symboles est vide tant qu'aucun bloc n'a été ouvert, et le compilateur plante (`NoSuchElementException`). Le programme doit donc toujours être écrit dans un bloc `{ ... }` :
+- Déclarer une variable globale, en dehors de toute portée. Le programme doit donc toujours être écrit dans une fonction `int fn() { ... }` :
     ```c
-        int a;          // erreur : aucun bloc ouvert
-        {
+        int a;          // erreur : aucune fonction ouverte
+        int fn() {
             int b;      // correct
+        ...
         }
     ```
-    <!-- [Claude] ERREUR : ce point n'est plus vrai depuis l'ajout des fonctions. Le Main ouvre maintenant une portée globale (SymbolTable.begin()), et un programme est une suite de fonctions : "int a;" en dehors d'une fonction est lu comme le début d'une fonction, et lève "Token 'LPAREN' expected, but 'SEMI' found" (test 3_20). Il n'y a plus de NoSuchElementException. Proposition : "Déclarer une variable en dehors d'une fonction (variable globale) n'est pas supporté : `int a;` en dehors d'une fonction lève une erreur".
-    Au passage, dans le point précédent : "tout en leur assignant" devient "tout en lui assignant".
-    -->
-- Les constantes supérieures à `2147483647` et inferieur à `-2147483646` font planter le compilateur (`NumberFormatException`) au lieu de lever une erreur propre :
+- Les constantes supérieures à `2147483647` et inférieures à `-2147483647` font planter le compilateur (`NumberFormatException`) au lieu de lever une erreur propre :
     - `a = 2147483648;`
     - `a = -2147483648;`
-    <!-- [Claude] Erreur : -2147483647 est accepté (test 3_03), seul -2147483648 plante. Il faut écrire "inférieures à `-2147483647`" (avec un accent à "inférieures"). -->
 
 - L'utilisation d'une variable n'ayant pas de valeur assignée n'est pas détectée : sa valeur est alors indéterminée (ce qui restait dans sa case de la pile)
     ```c
@@ -343,20 +333,22 @@ Ici, que ce soit le fonctionnement de la table des symboles, la création, le st
     ```
 - Les opérateurs spéciaux `+=`,`-=`,`*=`,`/=`,`%=`,`++`,`--`, et tout autres opérateurs du genres ne sont pas supportés par notre compilateur.
 
+> Nous n'avons pas pu implémenter ces dernières fonctionnalités par manque de temps.
+
 ### 3.2. Difficultés rencontrées
 La partie variables a été l'une des fonctionnalités les plus difficiles à implémenter. En effet, comprendre le fonctionnement de la table des symboles et comment gérer la suppression des variables locales à la sortie du bon bloc a été un défi.
-
+À cela s'ajoute des difficultés sur la déclaration et gestion des différentes portées, notamment lorsque nous devions déclarer une portée globale, une portée 0 pour l'ensemble du code. 
 
 ## 4. Fonctionnalité 3 : Les conditionnelles 
 ### 4.1. Etat d'avancement
 Notre compilateur est capable de détecter et de comprendre les blocs conditionnels. Les fonctionnalités suivantes marchent sans erreur dans notre projet :
-- La détection du token `IF`, ainsi que de l'expression logique et du bloc qui le suivent
+- La détection du token `IF`, ainsi que de l'expression logique (`if + '(' + Expression + ')' + Instruction`) et du bloc qui le suivent
 - L'entrée ou non dans ce bloc selon la valeur de l'expression logique
 - La sortie de ce bloc
 - La détection du token `ELSE` et du bloc qui le suit
 
 #### 4.1.1 Ce qui fonctionne
-- La détection de la Règle `Block(IF) = Token(IF) '(' Expression ')' Instruction`, pour toutes expressions arithmétiques et instructions valide :
+- La détection de la règle `Block(IF) = Token(IF) '(' Expression ')' Instruction`, pour toutes expressions arithmétiques et instructions valides :
     ```c
         {
             ...
@@ -371,13 +363,13 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
             ...
         }
     ```
-- La détection de la Règle `Block(IF) + Token(ELSE) Instruction`, pour tout `Block(IF)` et toute instruction valide :
+- La détection de la règle `Block(IF) + Token(ELSE) Instruction`, pour tout `Block(IF)` et toute instruction valide :
     ```c
         {
             ...
             int a , b;
             a = b = 0;
-            else ...;                                                  // erreur : pas de bloc if précédants le else 
+            else ...;                                                  // erreur : pas de bloc if précédant le else 
             if (a == b) { a = b ; b = a ;} else a = b + 1 ;            // correct
             if (a == b) { a = b ; b = a ;} else {a = b + 1 ; b = a ;}  // correct
             {
@@ -387,7 +379,6 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
             ...
         }
     ```
-    <!-- [Claude] Fautes dans les deux premiers points : "pas de bloc if précédants le else" devient "pas de bloc if précédant le else", et "toutes expressions arithmétiques et instructions valide" devient "toutes expressions arithmétiques et instructions valides". -->
 - L'imbrication successive de conditionnelles :
     ```c
         if (a == b)  // correct
@@ -438,27 +429,26 @@ Notre compilateur est capable de détecter et de comprendre les blocs conditionn
 - `else int i ;` est accepté par notre compilateur, mais ce n'est pas du C valide : en C, une déclaration n'est pas une instruction, il faudrait écrire "else { int i ; }". Chez nous, i est déclaré dans le bloc qui contient le if et reste utilisable après celui-ci :
     ```c
         {
-            int a = 0
+            int a ;
+            a = 0 ;
             if (a == 1){}
             else int i ;    // compile sans erreur alors qu'en C cela ne devrait pas être légal
         }
     ```
-    <!-- [Claude] Erreur dans l'exemple : "int a = 0" n'est pas supporté (cf. 3.1.2) et il manque le ";". Il faudrait écrire "int a;" puis "a = 0;". -->
-
+> Malheureusement, mettre en place l'empêchement de cette instruction changerait considérablement l'architecture initiale de notre compilateur, ainsi que les instructions machines attendues par les tests généraux de Florian et Chloé. Nous avons donc renoncé à l'implémentation de cela. 
 ### 4.2. Difficultés rencontrées
-La principale difficulté a été la gestion du `else` qui est facultatif, il donc a fallu le traiter comme un troisième fils facultatif du nœud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
-<!-- [Claude] Faute : "il donc a fallu" devient "il a donc fallu". -->
-
+La principale difficulté a été la gestion du `else` qui est facultatif, il a donc fallu le traiter comme un troisième fils facultatif du nœud `COND`, et faire attention au cas du "else pendant" (`if (a) if (b) ... else ...`), où le `else` doit se rattacher au `if` le plus proche, comme en C.
 
 ## 5. Fonctionnalité 4 : Les boucles
 ### 5.1. Etat d'avancement
-Notre compilateur est capable de détecter et de comprendre les trois types de boucles du C : `while`, `do ... while` et `for`. Les fonctionnalités suivantes marchent dans notre projet (sauf exceptions notifiées dans la section "[5.1.2. Ce qui ne fonctionne pas](#512-ce-qui-ne-fonctionne-pas)") :
-- La détection des tokens `WHILE`, `DO` et `FOR`, ainsi que des expressions et de l'instruction (ou du bloc) qui les suivent
-- La répétition de l'instruction tant que l'expression est vraie, avec un test avant chaque tour pour le `while` et le `for`, et après le premier tour pour le `do ... while`
-- La sortie de la boucle dès que l'expression est fausse
+Notre compilateur est capable de détecter et d'interpréter les trois types de boucles du C : `while`, `do ... while` et `for`. Les fonctionnalités suivantes marchent dans notre projet (sauf exceptions notifiées dans la section "[5.1.2. Ce qui ne fonctionne pas](#512-ce-qui-ne-fonctionne-pas)") :
+- La détection des tokens `WHILE`, `DO` et `FOR`, ainsi que des expressions et de l'instruction (ou du bloc) qui les suivent,
+- La répétition de l'instruction tant que l'expression est vraie, avec un test avant chaque tour pour le `while` et le `for`, et après le premier tour pour le `do ... while`,
+- La sortie de la boucle dès que l'expression est fausse,
+- La détection de l'instruction `BREAK;`, pour interrompre la boucle, en pleine exécution. 
 
 #### 5.1.1 Ce qui fonctionne
-- La détection de la Règle `Block(WHILE) = Token(WHILE) '(' Expression ')' Instruction`, pour toute expression et instruction valide :
+- La détection de la règle `Block(WHILE) = Token(WHILE) '(' Expression ')' Instruction`, pour toute expression et instruction valide :
     ```c
         {
             ...
@@ -474,7 +464,7 @@ Notre compilateur est capable de détecter et de comprendre les trois types de b
             ...
         }
     ```
-- La détection de la Règle `Block(DO) = Token(DO) Instruction Token(WHILE) '(' Expression ')' ';'`, pour toute expression et instruction valide :
+- La détection de la règle `Block(DO) = Token(DO) Instruction Token(WHILE) '(' Expression ')' ';'`, pour toute expression et instruction valide :
     ```c
         {
             ...
@@ -486,7 +476,7 @@ Notre compilateur est capable de détecter et de comprendre les trois types de b
             ...
         }
     ```
-- La détection de la Règle `Block(FOR) = Token(FOR) '(' Expression ';' Expression ';' Expression ')' Instruction`, pour toutes expressions et instruction valides :
+- La détection de la règle `Block(FOR) = Token(FOR) '(' Expression ';' Expression ';' Expression ')' Instruction`, pour toutes expressions et instruction valides :
     ```c
         {
             ...
@@ -539,60 +529,43 @@ Notre compilateur est capable de détecter et de comprendre les trois types de b
         }
         debug n;                            // correct : affiche 60
     ```
+- L'instruction `break`, dans les trois types de boucles, y compris imbriquées (elle ne fait sortir que de la boucle la plus proche). En dehors d'une boucle, elle est refusée par l'analyse sémantique :
+    ```c
+        while (1) {
+            if (x == 3) break;              // correct : sortie de la boucle
+            x = x + 1;
+        }
+        if (x == 3) break;                  // erreur : 'break' outside of a loop
+    ```
 - Toute combinaison des fonctionnalités ci-dessus fonctionne correctement (sauf si notifié dans la section "[5.1.2. Ce qui ne fonctionne pas](#512-ce-qui-ne-fonctionne-pas)")
 
 #### 5.1.2 Ce qui ne fonctionne pas
-<!-- [Claude] ERREUR : les trois premiers points ci-dessous ne sont plus vrais. Ils ont été corrigés dans le code actuel (branche main) :
-- boucles imbriquées : CodeGenerator utilise maintenant deux compteurs (nbLabelLoop et nbBreak), et les étiquettes .loopN / .loopendN sont uniques (tests 5_22, 5_23 et 5_24) ;
-- do ... while : l'arbre est maintenant LOOP(corps, COND(!e, BREAK)), et le corps n'est exécuté qu'une fois par test (test 5_25) ;
-- for : l'initialisation et l'incrémentation sont entourées d'un DROP, et 100 000 tours fonctionnent (test 5_26).
-Il faut supprimer ces trois points. J'ai ajouté l'imbrication et les 100 000 tours du for dans 5.1.1. -->
-- L'imbrication de boucles, quel que soit leur type : les deux boucles reçoivent les mêmes étiquettes `.b0` et `.e0`, et la machine msm refuse le programme (`error: invalid label`) :
-    ```c
-        while (i < 2) {
-            j = 0;
-            while (j < 2) j = j + 1;        // erreur à l'exécution : invalid label
-            i = i + 1;
-        }
-    ```
-- Le `do ... while` exécute deux fois son corps à chaque fois que la condition est vraie, car le corps est généré à la fois avant le test et dans la branche "vraie" du nœud `COND`. Le résultat n'est donc correct que si la condition est fausse dès le premier test :
-    ```c
-        x = 0;
-        do { x = x + 1 ; debug x ; } while (x < 4);   // affiche 1 2 3 4 5 au lieu de 1 2 3 4
-    ```
-- Le `for` laisse sur la pile la valeur de son initialisation, puis celle de son incrémentation à chaque tour, car ce sont des expressions qui ne sont pas suivies d'un `drop`. Au-delà d'environ 65 000 tours, la pile de la machine msm déborde et le programme donne un résultat faux, alors que la même boucle écrite avec un `while` fonctionne :
-    ```c
-        n = 0;
-        for (x = 0; x < 100000; x = x + 1) n = n + 1;
-        debug n;                                        // n'affiche pas 100000
-    ```
-- Les mots-clés `break` et `continue` sont reconnus par l'analyse lexicale, mais pas encore par l'analyse syntaxique :
-    - `break;` et `continue;` lèvent une erreur
+- Le mot-clé `continue` est reconnu par l'analyse lexicale, mais pas par l'analyse syntaxique :
+    - `continue;` lève une erreur
 - Les trois expressions du `for` sont obligatoires, et on ne peut pas y déclarer de variable :
     - `for (;;) ...` n'est pas supporté
     - `for (int i = 0; i < 3; i = i + 1) ...` n'est pas supporté
 
+> La mise en place de `continue` étant complexe et coûteuse sur notre compilateur, nous n'avons pas pu l'implémenter par manque de temps. Quant aux trois expressions du `for`, cela necéssitait de changer l'organisation de l'arbre d'une boucle `for`, remplaçant des expressions par des instructions.
+
 ### 5.2. Difficultés rencontrées
-TO DO : Reprendre ce paragraphe
-<!-- [Claude] Les paragraphes ci-dessous remplacent le TO DO : tu peux supprimer la ligne "TO DO : Reprendre ce paragraphe". -->
 
-Pour les boucles, nous avons choisi de transformer les trois types de boucles en une même structure, dès l'analyse syntaxique : un nœud `LOOP` qui contient un nœud `COND`, dont la branche `else` est un nœud `BREAK`. Cela nous permet de réutiliser le code des conditionnelles, et de n'avoir qu'un seul cas à gérer lors de la génération de code. La traduction de chaque boucle vers cette structure n'a cependant pas été évidente :
-- pour le `do ... while`, le corps doit être exécuté une première fois avant le test : il est donc placé avant le `COND`, qui teste `!e` et sort de la boucle si la condition est fausse ;
-- pour le `for`, l'initialisation est placée avant la boucle, et l'incrémentation à la fin du corps. Comme ce sont des expressions, leur valeur reste sur la pile : il a fallu les entourer d'un nœud `DROP` pour ne pas saturer la pile de la machine.
+La gestion des labels pour les boucles a particulièrement été difficile. Initialement, nous avions un seul compteur de labels `nbBreak`, qui servait à la fois : 
+- De compteur donnant un numéro unique pour chaque boucle,
+- De numéro de boucle courante, également utilisé pour l'instruction machine `break`, qui arrête la boucle.
 
-La gestion des étiquettes de début (`.loopN`) et de fin (`.loopendN`) de chaque boucle a aussi été une difficulté : chaque boucle doit avoir un numéro unique, et chaque `BREAK` doit sauter à la fin de la boucle qui le contient. Pour que les boucles imbriquées fonctionnent, il a fallu séparer le compteur de boucles (`nbLabelLoop`), qui ne fait qu'augmenter, du numéro de la boucle courante (`nbBreak`), qui est sauvegardé puis restauré autour de chaque boucle.
-
+Nous avons compris tardivement qu'il était necéssaire de distinguer les labels de boucle et de break. Par conséquent, gérer l'imbrication de deux ou plusieurs boucles a été un défi.
 
 ## 6. Fonctionnalité 5 : Les fonctions
 ### 6.1. Etat d'avancement
-Notre compilateur est capable de détecter et de comprendre la déclaration et l'appel de fonctions. Un programme est une suite de fonctions, dont l'une doit s'appeler `main` : c'est elle qui est appelée au lancement du programme. Les fonctionnalités suivantes marchent dans notre projet (sauf exceptions notifiées dans la section "[6.1.2. Ce qui ne fonctionne pas](#612-ce-qui-ne-fonctionne-pas)") :
-- La détection de la déclaration d'une fonction : son type de retour `int`, son nom, ses paramètres et son corps
-- L'appel d'une fonction dans une expression, avec ses arguments
-- Le retour d'une valeur avec `return`
-- La création, à chaque appel, d'une zone de la pile propre à cet appel, qui contient ses paramètres et ses variables locales
+Notre compilateur est capable de détecter et d'interpréter la déclaration et l'appel de fonctions. Un programme est une suite de fonctions, dont l'une doit s'appeler `main` : c'est elle qui est appelée au lancement du programme. Les fonctionnalités suivantes marchent dans notre projet (sauf exceptions notifiées dans la section "[6.1.2. Ce qui ne fonctionne pas](#612-ce-qui-ne-fonctionne-pas)") :
+- La détection de la déclaration d'une fonction : son type de retour `int`, suivi de son nom (ou identificateur), de ses paramètres (facultatif), ainsi que de son corps,
+- L'appel d'une fonction dans une expression, avec ses arguments,
+- Le retour d'une valeur avec `return`,
+- La création, à chaque appel, d'une zone de la pile propre à cet appel, qui contient ses paramètres et ses variables locales.
 
 #### 6.1.1 Ce qui fonctionne
-- La détection de la Règle `Fonction = Token(INT) Token(IDENT) '(' Paramètres ')' Instruction`, avec `Paramètres = [ Token(INT) Token(IDENT) { ',' Token(INT) Token(IDENT) } ]` :
+- La détection de la règle `Fonction = Token(INT) Token(IDENT) '(' Paramètres ')' Instruction`, avec `Paramètres = [ Token(INT) Token(IDENT) { ',' Token(INT) Token(IDENT) } ]` :
     ```c
         int zero() { return 0; }                        // correct : sans paramètre
         int identite(int a) { return a; }               // correct : un paramètre
@@ -602,14 +575,14 @@ Notre compilateur est capable de détecter et de comprendre la déclaration et l
         int g() { ... }
         int g() { ... }                                 // erreur : g est déjà déclarée
     ```
-- La détection de la Règle `Appel = Token(IDENT) '(' [ Expression { ',' Expression } ] ')'`, à l'intérieur de n'importe quelle expression :
+- La détection de la règle `Appel = Token(IDENT) '(' [ Expression { ',' Expression } ] ')'`, à l'intérieur de n'importe quelle expression :
     ```c
         debug somme(2, 3);                              // correct : affiche 5
         debug add(add(1, 2), add(3, add(4, 5)));        // correct : affiche 15
         debug add(1, 2) * 10 + 1;                       // correct : affiche 31
         afficher(4);                                    // correct : la valeur de retour est ignorée
     ```
-- La détection de la Règle `Return = Token(RETURN) Expression ';'`, à n'importe quel endroit de la fonction (bloc, conditionnelle, boucle) :
+- La détection de la règle `Return = Token(RETURN) Expression ';'`, à n'importe quel endroit de la fonction (bloc, conditionnelle, boucle) :
     ```c
         int f(int n) {
             int i;
@@ -683,10 +656,12 @@ Notre compilateur est capable de détecter et de comprendre la déclaration et l
     - `int f(int a) { int a; ... }` compile sans erreur
 - Le corps d'une fonction peut être une instruction sans accolades (c'est refusé en C) :
     - `int f(int a) return a + 1;` compile sans erreur
-- L'étiquette `msm` d'une fonction est son nom : une fonction nommée `start`, `loop0`, `loopend0`, `ifend0` ou `skipelse0` (ou avec un autre numéro) a la même étiquette que le point d'entrée du programme ou qu'une étiquette générée pour une boucle ou une conditionnelle, et la machine `msm` refuse le programme (`invalid label`)
+- L'étiquette `msm` d'une fonction est son nom : une fonction nommée `start`, `loop0`, `loopend0`, `ifend0` ou `skipelse0` (ou avec un autre numéro) a la même étiquette que le point d'entrée du programme ou qu'une étiquette générée pour une boucle ou une conditionnelle, et la machine `msm` refuse le programme (`invalid label`). 
 - Seul le type de retour `int` est supporté : pas de fonction `void`, ni de `return;` sans valeur
 - Si `main` déclare des paramètres, ils prennent une valeur indéterminée, sans erreur, car `main` est toujours appelée sans argument
 - Le message d'erreur obtenu quand on appelle une variable ne donne ni son nom ni la ligne de l'erreur : `'null' is not a function, at line: 0`
+
+> Une solution envisagée pour pallier les problèmes de labels de fonction aurait éte de préfixer tous les labels de fonction par `f_`. Or, cela impliquait de modifier la sortie attendue sur les tests généraux, ainsi que le label de la fonction main. Nous avons donc décidé d'écarter cette solution. Quant aux autres problèmes, nous n'avons pas pu les résoudre par manque de temps. 
 
 ### 6.2. Difficultés rencontrées
 La principale difficulté a été de comprendre le fonctionnement des appels de fonction sur la machine `msm`. L'appelant réserve d'abord deux cases avec `prep` (pour l'adresse de retour et l'ancienne base de la pile), empile les arguments, puis appelle la fonction avec `call n` : la base de la pile (`bp`) est alors placée juste au-dessus des arguments. Dans la fonction, les paramètres sont donc les premières variables (`get 0`, `get 1`, ...), et les variables locales viennent juste après. Il a fallu ne réserver avec `resn` que la place des variables locales, et pas celle des paramètres, qui sont déjà sur la pile.
@@ -695,3 +670,10 @@ Il a aussi fallu repenser la gestion des variables : chaque fonction a sa propre
 
 Enfin, le `return` peut se trouver n'importe où dans la fonction, y compris au milieu d'une boucle. L'instruction `ret` de `msm` remet la pile dans l'état où elle était avant l'appel, ce qui nous permet de quitter la fonction sans nous soucier de ce qui reste sur la pile. Pour une fonction qui se termine sans `return`, nous ajoutons `push 0` puis `ret` à la fin de son code : elle renvoie donc `0`.
 
+Sur cette partie nous avons rencontré des difficultés particulières : 
+- Sur l'analyse syntaxique des fonctions, comprendre comment s'inséraient les fonctions `S()` et `F()` dans ce que nous avions déjà de fonctionnel,
+- Sur l'analyse sémantique, lorsque les noms de fonctions déjà déclarées disparaissaient de la table des symboles, en raison d'une suppression et recréation involontaire de la portée globale,
+
+## Conclusion
+
+Apprendre à coder un compilateur a été un véritable défi à relever, bien que le projet ait été très enrichissant. Malgré tout, si nous avions eu plus de temps, nous aurions pu approfondir les implémentations manquantes, ainsi que les solutions partiellement envisagées. 
