@@ -34,7 +34,7 @@
         - [6.1.1. Ce qui fonctionne](#611-ce-qui-fonctionne)
         - [6.1.2. Ce qui ne fonctionne pas](#612-ce-qui-ne-fonctionne-pas)
     - [6.2. Difficultés rencontrées](#62-difficultés-rencontrés)
-<!-- [Claude] Les liens du sommaire vers les sections "Difficultés rencontrées" (2.2, 3.2, 4.2, 5.2 et 6.2) ne fonctionnent pas : les titres ont été corrigés en "rencontrées", mais les liens pointent toujours vers "#22-difficultés-rencontrés". Il faut ajouter un "e" à la fin de chaque lien : "#22-difficultés-rencontrées", etc. -->
+- [**Conclusion**](#conclusion)
 
 
 ## 1. Organisation générale du projet
