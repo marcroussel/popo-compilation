@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.2 (commentaire) - CORRIGÉ : deux while imbriqués fonctionnent (étiquettes .loopN distinctes)
+// RAPPORT : 5.1.1 - L'imbrication de boucles : deux while imbriqués
 // ATTENDU : 0 1 10 11
 int main() {
     int i, j;

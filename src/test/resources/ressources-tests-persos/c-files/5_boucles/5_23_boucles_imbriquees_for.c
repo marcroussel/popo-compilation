@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.2 (commentaire) - CORRIGÉ : deux for imbriqués fonctionnent
+// RAPPORT : 5.1.1 - L'imbrication de boucles : deux for imbriqués
 // ATTENDU : 0 1 10 11
 int main() {
     int i, j;

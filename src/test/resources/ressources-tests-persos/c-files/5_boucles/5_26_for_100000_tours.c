@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.2 (commentaire) - CORRIGÉ : le for ne laisse plus de valeur sur la pile, 100 000 tours fonctionnent
+// RAPPORT : 5.1.1 - Un grand nombre de tours de boucle avec le for (testé jusqu'à 100 000 tours)
 // ATTENDU : 100000
 int main() {
     int x, n;

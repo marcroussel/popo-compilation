@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.2 (commentaire) - CORRIGÉ : un do ... while dans un while dans un for (3 * 4 * 5 = 60 tours)
+// RAPPORT : 5.1.1 - L'imbrication de boucles, quel que soit leur type : un do ... while dans un while dans un for (3 * 4 * 5 = 60 tours, exemple du rapport)
 // ATTENDU : 0 1 2 60 0
 int main() {
     int i, j, k, n;

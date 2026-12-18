@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.1 - while avec un grand nombre de tours (pas de débordement de pile)
+// RAPPORT : 5.1.1 - Un grand nombre de tours de boucle avec le while (testé jusqu'à 100 000 tours)
 // ATTENDU : 100000
 int main() {
     int x;

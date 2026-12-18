@@ -1,4 +1,4 @@
-// RAPPORT : 5.1.2 (commentaire) - CORRIGÉ : le corps du do ... while n'est exécuté qu'une fois par test
+// RAPPORT : 5.1.1 - do ... while : le corps est exécuté une fois par test, le test ayant lieu après chaque tour
 // ATTENDU : 1 2 3 4
 int main() {
     int x;
