@@ -1,7 +1,6 @@
 package popo.compilation.syntaxAnalysis;
 
 import popo.compilation.lexicalAnalysis.LexicalAnalysis;
-import popo.compilation.lexicalAnalysis.LexicalException;
 import popo.compilation.node.Node;
 import popo.compilation.node.NodeInfo;
 import popo.compilation.node.ValidNode;
