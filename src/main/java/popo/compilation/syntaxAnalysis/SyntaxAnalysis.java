@@ -26,17 +26,13 @@ public class SyntaxAnalysis {
         Node B = new Node(ValidNode.ValidTypes.get("BLOCK"));
         N.addNode(B);
         this.lexicalAnalysis.accept(ValidTokens.LPAREN);
-        
-        int nb_param = 0;
 
         // Ajout des paramètres sous forme de Déclaration dans le Block
         if (!this.lexicalAnalysis.check(ValidTokens.RPAREN)){
-            while (true){ 
+            while (true){    // peut-être remplacre "true" par "!this.lexicalAnalysis.check(ValidTokens.RPAREN)"
                 this.lexicalAnalysis.accept(ValidTokens.INT);
                 this.lexicalAnalysis.accept(ValidTokens.IDENT);
                 
-                nb_param = nb_param + 1 ;
-
                 Node D = new Node(ValidNode.ValidTypes.get("DECLARATION"), this.lexicalAnalysis.lastToken.ident);
                 B.addNode(D);
                 
@@ -48,8 +44,6 @@ public class SyntaxAnalysis {
                 }
             } 
         }
-        // Ajout du nombre de paramètres comptés
-        N.nbParams = nb_param;
 
         // Ajout des instructions de la fonction dans le Block
         Node i = I();

@@ -11,7 +11,6 @@ public class Node {
     public String Ident;    // si "IDENT" ou "FUNC"
     public int index;       // si "REF"
     public int nbVar;       // si "FUNC"
-    public int nbParams;    // si "FUNC"
 
     public int lineNumber;
 

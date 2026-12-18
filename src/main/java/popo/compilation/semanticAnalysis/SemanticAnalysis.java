@@ -92,10 +92,6 @@ public class SemanticAnalysis {
                 // Déclaration de l'identificateur de la fonction
                 Symbol funcToDeclare = SymbolTable.declare(N.Ident);
                 funcToDeclare.type = ValidSymbol.ValidTypes.get("FUNCTION");
-                
-                if (N.Ident.equals("main") && N.nbParams != 0){
-                            throw new SemanticException("Function 'main' must be declared 'int main()' without parameters, at line: " + N.lineNumber);
-                    }
 
                 // Réinitialisation du nombre des variables
                 // On déclare une stack à part entière pour les fonctions
@@ -126,11 +122,6 @@ public class SemanticAnalysis {
                 // Vérification que le symbole soit bien assimilé à une fonction
                 if (f.type != ValidSymbol.ValidTypes.get("FUNCTION")) {
                     throw new SemanticException("'" + N.Ident + "' is not a function, at line: " + N.lineNumber);
-                }
-
-                // Verrification du nombre correct d'arguments
-                if (N.nbChildren - 1 != N.nbParams) {
-                    throw new SemanticException(String.format("Function " + N.Ident + " expects " + N.nbParams +  " argument(s), but " + (N.nbChildren - 1) + " given, at line: " + N.lineNumber));
                 }
 
                 // Parcours de semnode sur les enfants (les paramètres) de call
